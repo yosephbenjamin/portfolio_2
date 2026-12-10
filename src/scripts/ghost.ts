@@ -1,10 +1,28 @@
 // Two small touches for the ghost layer:
 // 1. slow parallax: ghost items drift a little slower than the page on scroll
 // 2. hovering/focusing an element with data-ghost="key" brings its ghost forward
+//
+// Modern browsers run the parallax in CSS (scroll-driven animation, on the GPU
+// thread); this file only tells CSS how far the page can scroll. Older browsers
+// get a lightweight requestAnimationFrame fallback.
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const cssParallax = CSS.supports('animation-timeline: scroll()');
+const root = document.documentElement;
+
+function measure() {
+  const max = Math.max(0, root.scrollHeight - window.innerHeight);
+  root.style.setProperty('--scroll-max', `${max}px`);
+}
 
 function initParallax() {
-  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-ghost-layer] .g'));
+  measure();
+  // page height changes when fonts load, projects open, or the window resizes
+  new ResizeObserver(measure).observe(document.body);
+  window.addEventListener('resize', measure, { passive: true });
+
+  if (cssParallax) return;
+
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-ghost-layer] .ghost__plane'));
   if (!items.length) return;
   let ticking = false;
   const update = () => {
@@ -12,8 +30,7 @@ function initParallax() {
     if (reduce.matches) return;
     const y = window.scrollY;
     for (const el of items) {
-      const k = Number(el.dataset.depth || 0);
-      el.style.translate = `0 ${(y * k).toFixed(1)}px`;
+      el.style.translate = `0 ${(y * Number(el.dataset.depth || 0)).toFixed(1)}px`;
     }
   };
   window.addEventListener('scroll', () => {
@@ -24,13 +41,12 @@ function initParallax() {
 
 function initBringForward() {
   document.querySelectorAll<HTMLElement>('[data-ghost]').forEach((el) => {
-    const key = el.dataset.ghost;
-    const target = document.querySelector<HTMLElement>(`[data-ghost-key="${key}"]`);
+    const target = document.querySelector<HTMLElement>(`[data-ghost-key="${el.dataset.ghost}"]`);
     if (!target) return;
     const on = () => target.classList.add('is-forward');
     const off = () => target.classList.remove('is-forward');
-    el.addEventListener('mouseenter', on);
-    el.addEventListener('mouseleave', off);
+    el.addEventListener('pointerenter', on);
+    el.addEventListener('pointerleave', off);
     el.addEventListener('focus', on);
     el.addEventListener('blur', off);
   });

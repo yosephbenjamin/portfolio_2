@@ -45,11 +45,11 @@ const ghostLines = pieces.flatMap((p) => [p.data.title, p.data.blurb ?? '']).fil
     font-size: 24px;
     line-height: 1.3;
     color: var(--ink);
-    transition: letter-spacing var(--slow) var(--ease);
+    transition: translate var(--quick) var(--ease-out);
   }
   .text__date { grid-column: 10 / -1; justify-self: end; }
   .text__blurb { grid-column: 3 / span 6; font-size: 17px; }
-  .text:hover .text__title, .text:focus-visible .text__title { letter-spacing: 0.02em; }
+  .text:hover .text__title, .text:focus-visible .text__title { translate: 6px 0; }
 
   @media (max-width: 760px) {
     .text__no, .text__title, .text__date, .text__blurb { grid-column: 1 / -1; justify-self: start; }

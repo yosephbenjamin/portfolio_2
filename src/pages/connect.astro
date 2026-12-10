@@ -39,10 +39,10 @@ const pretty = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(
     grid-column: 5 / span 5;
     font-size: 19px;
     overflow-wrap: anywhere;
-    transition: color var(--slow) var(--ease);
+    transition: color var(--quick) var(--ease-out), translate var(--quick) var(--ease-out);
   }
-  .link__note { grid-column: 10 / -1; justify-self: end; opacity: 0; transition: opacity var(--slow) var(--ease); }
-  .link:hover .link__url, .link:focus-visible .link__url { color: var(--ink); }
+  .link__note { grid-column: 10 / -1; justify-self: end; opacity: 0; transition: opacity var(--quick) var(--ease-out); }
+  .link:hover .link__url, .link:focus-visible .link__url { color: var(--ink); translate: 6px 0; }
   .link:hover .link__note, .link:focus-visible .link__note { opacity: 1; }
 
   @media (max-width: 760px) {

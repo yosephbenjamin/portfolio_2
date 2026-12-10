@@ -65,17 +65,18 @@ import site from '../content/site.json';
     padding: 9px 0;
     text-decoration: none;
   }
-  .home__label { transition: letter-spacing var(--slow) var(--ease); }
+  .home__label { transition: translate var(--quick) var(--ease-out); }
   .home__rule {
     height: 1px;
     background: var(--rule-faint);
     transform-origin: left;
     transform: scaleX(0.35);
-    transition: transform var(--slow) var(--ease), background-color var(--slow) var(--ease);
+    transition: transform var(--slow) var(--ease-out), background-color var(--quick) var(--ease-out);
   }
   .home__index a:hover .home__rule,
   .home__index a:focus-visible .home__rule { transform: scaleX(1); background: var(--rule); }
-  .home__index a:hover .home__label { letter-spacing: 0.32em; }
+  .home__index a:hover .home__label,
+  .home__index a:focus-visible .home__label { translate: 6px 0; }
 
   @media (max-width: 760px) {
     .home { grid-template-rows: auto auto; min-height: calc(100dvh - 120px); align-content: center; row-gap: 12vh; }
