@@ -9,7 +9,7 @@ const pieces = await getWriting();
 const ghostLines = pieces.flatMap((p) => [p.data.title, p.data.blurb ?? '']).filter(Boolean);
 ---
 
-<Base title={section.label} section="writing" ghost={{ page: 'writing', word: section.label, lines: ghostLines }}>
+<Base title={section.label} section="writing" ghost={{ page: 'writing', lines: ghostLines }}>
   <header class="page-head reveal">
     <h1 class="page-head__title">{section.label}</h1>
   </header>

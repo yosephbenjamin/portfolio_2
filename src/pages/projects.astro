@@ -10,7 +10,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 const rendered = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
 ---
 
-<Base title={section.label} section="projects" ghost={{ page: 'projects', word: section.label }}>
+<Base title={section.label} section="projects" ghost={{ page: 'projects' }}>
   <header class="page-head reveal">
     <h1 class="page-head__title">{section.label}</h1>
   </header>
