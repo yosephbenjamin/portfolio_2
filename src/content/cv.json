@@ -1,0 +1,50 @@
+{
+  "_help": "Your CV. Each section has a title and a list of entries. 'detail' is the one line under each entry. Delete a whole { ... } block to remove an entry (mind the commas).",
+  "sections": [
+    {
+      "title": "Education",
+      "entries": [
+        { "what": "Aalto University", "where": "Electrical Engineering, minor in Quantum Technology", "when": "Until Jan 2029" },
+        { "what": "University of Amsterdam", "where": "Econometrics & Data Science", "when": "Sep 2025 – Jan 2026" },
+        { "what": "Etelä-Tapiolan Lukio", "where": "International Baccalaureate, 38 points", "when": "Aug 2021 – Jul 2024" }
+      ]
+    },
+    {
+      "title": "Experience",
+      "entries": [
+        { "what": "Team Lead", "where": "Slush", "when": "Aug 2026 – Dec 2026", "detail": "[to fill in]" },
+        { "what": "Macro Analyst", "where": "Prometheus Capital", "when": "Nov 2025 – Apr 2026", "detail": "DCF models, white papers and weekly macro outlooks on Dutch companies such as ASML." },
+        { "what": "Chairman & Co-founder", "where": "Amsterdam Quant Society (VSAE)", "when": "Sep 2025 – Apr 2026", "detail": "Guest lectures, networking and workshops on quant finance for Amsterdam students." },
+        { "what": "Chairman of Naval Commission", "where": "Finnish Defence Forces", "when": "Nov 2024 – Jun 2025", "detail": "Ran events for 800+ people on a €20,000 sponsor-funded budget." },
+        { "what": "Co-founder", "where": "Washee.fi", "when": "May 2022 – Aug 2024", "detail": "Mobile car-wash business across 4 Finnish cities with 4 employees, featured in Helsingin Sanomat." }
+      ]
+    },
+    {
+      "title": "Volunteering",
+      "entries": [
+        { "what": "IB Tutor", "where": "Etelä-Tapiolan Lukio", "when": "Aug 2022 – Jul 2023", "detail": "Organised events for 50 first-year IB students." }
+      ]
+    },
+    {
+      "title": "Awards",
+      "entries": [
+        { "what": "IB Valedictorian", "when": "May 2024", "detail": "Highest final diploma grades in the cohort." },
+        { "what": "IB Learner Profile Award" },
+        { "what": "4H Grant", "detail": "€600, awarded after interviews and a pitch." }
+      ]
+    },
+    {
+      "title": "Languages",
+      "entries": [
+        { "what": "English", "where": "Native" },
+        { "what": "French", "where": "Native" },
+        { "what": "Finnish", "where": "Native" },
+        { "what": "Arabic", "where": "Learning" }
+      ]
+    },
+    {
+      "title": "Skills",
+      "list": ["Python", "R", "Financial modelling", "Public speaking", "Copilot", "Office", "Azure"]
+    }
+  ]
+}

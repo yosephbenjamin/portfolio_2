@@ -1,0 +1,21 @@
+{
+  "name": "yoseph-benjamin-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/redaction-100": "^5.3.2",
+    "@fontsource/redaction-70": "^5.3.2",
+    "@fontsource/sedan": "^5.3.1",
+    "@fontsource/syne-mono": "^5.3.1",
+    "astro": "^7.5.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
