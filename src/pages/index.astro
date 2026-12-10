@@ -4,83 +4,50 @@ import site from '../content/site.json';
 ---
 
 <Base ghost={{ page: 'home' }} develop bare>
-  <div class="home grid">
-    <div class="home__id">
-      <p class="label label--soft">FIG 000 — Index</p>
-      <h1 class="home__name">{site.name}</h1>
-      <p class="home__role serif">{site.role}</p>
-    </div>
+  <div class="home">
+    <h1 class="home__name label">{site.name}</h1>
+    <p class="home__role serif">{site.role}</p>
 
-    <nav class="home__index" aria-label="Sections">
-      <ol>
+    <nav aria-label="Sections">
+      <ul class="home__index label">
         {site.sections.map((s) => (
-          <li>
-            <a href={s.href} data-ghost={s.id}>
-              <span class="circle label">{s.number}</span>
-              <span class="label home__label">{s.label}</span>
-              <span class="home__rule" aria-hidden="true"></span>
-            </a>
-          </li>
+          <li><a href={s.href} data-ghost={s.id}>{s.label}</a></li>
         ))}
-      </ol>
+      </ul>
     </nav>
   </div>
 </Base>
 
 <style>
   .home {
-    min-height: calc(100vh - 250px);
-    min-height: calc(100dvh - 250px);
-    grid-template-rows: 1fr auto 1.3fr;
-  }
-  .home__id {
-    grid-column: 2 / span 6;
-    grid-row: 2;
+    min-height: calc(100dvh - 160px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .home__name {
-    margin: 18px 0 10px;
-    font-family: var(--mono);
-    font-weight: 400;
-    font-size: clamp(22px, 2.5vw, 34px);
+    margin: 0 0 6px;
+    font-size: 12px;
     letter-spacing: 0.34em;
-    text-transform: uppercase;
-    line-height: 1.2;
+    color: var(--ink);
   }
   .home__role {
     margin: 0;
-    font-size: clamp(20px, 1.9vw, 26px);
+    font-size: 16px;
   }
   .home__index {
-    grid-column: 8 / span 4;
-    grid-row: 3;
-    align-self: start;
-    margin-top: 8vh;
-  }
-  .home__index ol { list-style: none; margin: 0; padding: 0; }
-  .home__index a {
+    list-style: none;
+    margin: 56px 0 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: auto auto 1fr;
-    align-items: center;
-    gap: 16px;
-    padding: 9px 0;
+    gap: 10px;
+  }
+  .home__index a {
+    display: inline-block;
     text-decoration: none;
+    color: var(--ink-soft);
+    transition: color var(--quick) var(--ease-out), translate var(--quick) var(--ease-out);
   }
-  .home__label { transition: translate var(--quick) var(--ease-out); }
-  .home__rule {
-    height: 1px;
-    background: var(--rule-faint);
-    transform-origin: left;
-    transform: scaleX(0.35);
-    transition: transform var(--slow) var(--ease-out), background-color var(--quick) var(--ease-out);
-  }
-  .home__index a:hover .home__rule,
-  .home__index a:focus-visible .home__rule { transform: scaleX(1); background: var(--rule); }
-  .home__index a:hover .home__label,
-  .home__index a:focus-visible .home__label { translate: 6px 0; }
-
-  @media (max-width: 760px) {
-    .home { grid-template-rows: auto auto; min-height: calc(100dvh - 120px); align-content: center; row-gap: 12vh; }
-    .home__id { grid-column: 1 / -1; grid-row: 1; }
-    .home__index { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
-  }
+  .home__index a:hover,
+  .home__index a:focus-visible { color: var(--ink); translate: 6px 0; }
 </style>

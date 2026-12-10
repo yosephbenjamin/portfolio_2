@@ -28,10 +28,16 @@ comma or quote is almost always the reason.
 **Markdown files** (`.md`): the part between the two `---` lines is the settings ("frontmatter").
 Everything below the second `---` is the text, written as normal paragraphs.
 
+### Coming soon → published
+
+Projects and Writing show "Coming soon" until at least one file in them is published.
+Every placeholder file starts with `draft: true`, which keeps it hidden. Change it to
+`draft: false` when the file is ready to go live.
+
 ### Add a project
 
 1. Copy `src/content/projects/project-01.md` and rename the copy, e.g. `my-robot.md`.
-2. Change `order`, `title`, `year`, `summary`, `role`, `tags` and `links`.
+2. Set `draft: false`, then change `order`, `title`, `year`, `summary`, `role`, `tags` and `links`.
 3. Write the longer description below the second `---`.
 4. Photos (optional): put them in `src/assets/projects/` and list them under `images:`, e.g.
    ```yaml
@@ -45,10 +51,9 @@ Everything below the second `---` is the text, written as normal paragraphs.
 
 1. Copy `src/content/writing/writing-01.md` and rename it. The file name becomes the web
    address: `on-attention.md` → `/writing/on-attention/`.
-2. Set `title`, and optionally `date` (format `2027-01-15`) and `blurb`.
+2. Set `draft: false` and `title`, and optionally `date` (format `2027-01-15`) and `blurb`.
 3. Write the text below the second `---`. Use `## A heading` for section headings,
    `> a quote` for quotes, and a blank line between paragraphs.
-4. Add `draft: true` to the frontmatter to hide a piece without deleting it.
 
 ### Tweak the look
 
@@ -136,8 +141,8 @@ git push
 src/
   content/        ← all the text (edit these)
   assets/         ← project photos
-  components/     ← Ghost.astro: the blurred background layer
-  layouts/        ← Base.astro: paper, crop marks, header and footer on every page
+  components/     ← Ghost.astro (the blurred background layer), ComingSoon.astro
+  layouts/        ← Base.astro: paper, background layers and the top bar on every page
   pages/          ← one file per page (index, projects, cv, writing, connect)
   styles/         ← global.css: colours, type, paper texture, motion
   scripts/        ← tiny script for the scroll parallax and the hover effect

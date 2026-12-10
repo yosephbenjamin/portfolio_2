@@ -2,148 +2,88 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import ComingSoon from '../components/ComingSoon.astro';
 import site from '../content/site.json';
 
 const section = site.sections.find((s) => s.id === 'projects')!;
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const rendered = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base title={section.label} section="projects" ghost={{ page: 'projects', word: section.label }}>
-  <header class="page-head grid reveal">
-    <p class="page-head__fig label label--soft">[{section.number}] — Index of works</p>
+  <header class="page-head reveal">
     <h1 class="page-head__title">{section.label}</h1>
-    <p class="page-head__count label label--soft">{pad(projects.length)} entries</p>
   </header>
 
-  <ol class="works reveal reveal--2">
-    {rendered.map(({ p, Content }, i) => (
-      <li class="work">
-        <details>
-          <summary class="work__row grid">
-            <span class="work__ghost" aria-hidden="true">{pad(i + 1)}</span>
-            <span class="work__no label label--soft">Proj. {pad(i + 1)}</span>
-            <span class="work__title">{p.data.title}</span>
-            <span class="work__year label">{p.data.year}</span>
-            <span class="work__summary serif">{p.data.summary}</span>
-            <span class="work__toggle label" aria-hidden="true"></span>
-          </summary>
+  <div class="reveal reveal--2">
+    {rendered.length === 0 ? <ComingSoon /> : (
+      <ol class="works">
+        {rendered.map(({ p, Content }) => (
+          <li>
+            <details>
+              <summary class="work">
+                <span class="work__title serif">{p.data.title}</span>
+                <span class="work__year label label--soft">{p.data.year}</span>
+                <span class="work__summary serif">{p.data.summary}</span>
+              </summary>
 
-          <div class="work__body grid">
-            <div class="work__text serif">
-              <Content />
-            </div>
-            <dl class="work__meta label">
-              {p.data.role && (<><dt class="label--soft">Role</dt><dd>{p.data.role}</dd></>)}
-              {p.data.tags.length > 0 && (
-                <>
-                  <dt class="label--soft">Tags</dt>
-                  <dd class="work__tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</dd>
-                </>
-              )}
-              {p.data.links.length > 0 && (
-                <>
-                  <dt class="label--soft">Links</dt>
-                  <dd>{p.data.links.map((l) => <a class="work__link" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</dd>
-                </>
-              )}
-            </dl>
-            {p.data.images.length > 0 && (
-              <div class="work__figs">
-                {p.data.images.map((img, j) => (
+              <div class="work__body">
+                <div class="work__text serif"><Content /></div>
+                {(p.data.role || p.data.tags.length > 0 || p.data.links.length > 0) && (
+                  <p class="work__meta label label--soft">
+                    {[p.data.role, ...p.data.tags].filter(Boolean).join(' · ')}
+                    {p.data.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}
+                  </p>
+                )}
+                {p.data.images.map((img) => (
                   <figure>
-                    <Image src={img.src} alt={img.alt} widths={[480, 960, 1440]} sizes="(max-width: 760px) 100vw, 45vw" loading="lazy" />
-                    <figcaption class="label label--soft">FIG {pad(i + 1)}.{j + 1}{img.caption ? ` — ${img.caption}` : ''}</figcaption>
+                    <Image src={img.src} alt={img.alt} widths={[480, 960]} sizes="(max-width: 760px) 100vw, 560px" loading="lazy" />
+                    {img.caption && <figcaption class="label label--soft">{img.caption}</figcaption>}
                   </figure>
                 ))}
               </div>
-            )}
-          </div>
-        </details>
-      </li>
-    ))}
-  </ol>
+            </details>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
 </Base>
 
 <style>
-  .works { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-  .work { border-bottom: 1px solid var(--rule-faint); }
+  .works { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
 
   summary { list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
 
-  .work__row {
-    position: relative;
-    align-items: baseline;
-    padding: 26px 0 24px;
-    row-gap: 8px;
+  .work {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 20px;
+    row-gap: 2px;
   }
-  .work__ghost {
-    position: absolute;
-    left: 47%;
-    top: 50%;
-    translate: 0 -50%;
-    font-family: var(--ghost-b);
-    font-size: clamp(56px, 6.4vw, 96px);
-    line-height: 1;
-    transform: scaleX(-1);
-    filter: blur(4px);
-    opacity: 0.045;
-    pointer-events: none;
-    transition: opacity var(--slow) var(--ease-out);
-    will-change: opacity;
-  }
-  .work__row:hover .work__ghost,
-  .work__row:focus-visible .work__ghost,
-  details[open] .work__ghost { opacity: 0.16; }
-  details[open] .work__ghost { top: 46px; }
+  .work__title { font-size: 17px; color: var(--ink); transition: translate var(--quick) var(--ease-out); }
+  .work__year { align-self: baseline; }
+  .work__summary { grid-column: 1 / -1; font-size: 14px; }
+  .work:hover .work__title, .work:focus-visible .work__title { translate: 6px 0; }
 
-  .work__no { grid-column: 1 / span 2; }
-  .work__title {
-    grid-column: 3 / span 4;
-    font-family: var(--mono);
-    font-size: 15px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-  }
-  .work__year { grid-column: 7 / span 2; }
-  .work__summary { grid-column: 9 / span 3; font-size: 18px; line-height: 1.45; }
-  .work__toggle { grid-column: 12; justify-self: end; }
-  .work__toggle::before { content: '+'; font-size: 16px; }
-  details[open] .work__toggle::before { content: '–'; }
+  .work__body { padding: 14px 0 6px; }
+  .work__text { font-size: 15px; line-height: 1.65; }
+  .work__text :global(p) { margin: 0 0 1em; }
+  .work__meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 0; }
+  .work__meta a { color: var(--ink); text-underline-offset: 3px; }
+  figure { margin: 18px 0 0; }
+  figure img { width: 100%; height: auto; display: block; filter: grayscale(1); mix-blend-mode: multiply; }
+  figcaption { margin-top: 6px; }
 
-  .work__body { padding: 6px 0 44px; row-gap: 28px; }
-  .work__text { grid-column: 3 / span 6; font-size: 20px; line-height: 1.6; }
-  .work__text :global(p) { margin: 0 0 1em; max-width: 62ch; }
-  .work__meta { grid-column: 10 / span 3; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; align-content: start; }
-  .work__meta dd { margin: 0; }
-  .work__tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; letter-spacing: 0.14em; }
-  .work__link { display: inline-block; margin-right: 14px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .work__figs { grid-column: 3 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
-  .work__figs figure { margin: 0; }
-  .work__figs img { width: 100%; height: auto; display: block; filter: grayscale(1) contrast(0.95); mix-blend-mode: multiply; }
-  .work__figs figcaption { margin-top: 8px; }
-
-  /* slow open/close where the browser supports it */
   @supports (interpolate-size: allow-keywords) {
     details { interpolate-size: allow-keywords; }
     details::details-content {
       block-size: 0;
       overflow: hidden;
       opacity: 0;
-      transition: block-size 560ms var(--ease-out), opacity 460ms var(--ease-out), content-visibility 560ms allow-discrete;
+      transition: block-size 520ms var(--ease-out), opacity 420ms var(--ease-out), content-visibility 520ms allow-discrete;
     }
     details[open]::details-content { block-size: auto; opacity: 1; }
-  }
-
-  @media (max-width: 760px) {
-    .work__row { grid-template-columns: 1fr auto; padding: 22px 0 20px; }
-    .work__no, .work__title, .work__year, .work__summary { grid-column: 1; }
-    .work__toggle { grid-column: 2; grid-row: 1; }
-    .work__body .work__text, .work__meta, .work__figs { grid-column: 1 / -1; }
-    .work__summary { font-size: 17px; }
-    .work__text { font-size: 18px; }
   }
 </style>

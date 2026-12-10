@@ -6,79 +6,55 @@ import { getWriting, formatDate } from '../../lib/writing';
 
 export async function getStaticPaths() {
   const pieces = await getWriting();
-  return pieces.map((entry, i) => ({ params: { id: entry.id }, props: { entry, index: i } }));
+  return pieces.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
-const { entry, index } = Astro.props;
+const { entry } = Astro.props;
 const { Content } = await render(entry);
 const section = site.sections.find((s) => s.id === 'writing')!;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base title={entry.data.title} section="writing" description={entry.data.blurb} ghost={{ page: 'article', word: entry.data.title }}>
-  <article class="article">
-    <header class="article__head grid reveal">
-      <p class="article__meta label label--soft">
-        <a href="/writing/">[{section.number}] {section.label}</a>
-        <span>W.{pad(index + 1)}</span>
-        {entry.data.date && <span>{formatDate(entry.data.date)}</span>}
-      </p>
+  <article>
+    <header class="article__head reveal">
       <h1 class="article__title serif">{entry.data.title}</h1>
+      {entry.data.date && <p class="label label--soft">{formatDate(entry.data.date)}</p>}
     </header>
 
     <div class="article__body serif reveal reveal--2">
       <Content />
     </div>
 
-    <p class="article__end label label--soft">
-      <span class="circle">End</span>
-      <a href="/writing/">Back to {section.label}</a>
-    </p>
+    <p class="article__back label"><a href="/writing/">{section.label}</a></p>
   </article>
 </Base>
 
 <style>
-  .article__head { margin: clamp(64px, 14vh, 150px) 0 48px; row-gap: 20px; }
-  .article__meta { grid-column: 4 / span 7; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
-  .article__meta a { text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .article__title {
-    grid-column: 4 / span 7;
-    margin: 0;
-    font-size: clamp(30px, 3.4vw, 46px);
-    line-height: 1.15;
-    color: var(--ink);
-  }
+  .article__head { margin: clamp(72px, 16vh, 160px) 0 36px; }
+  .article__head p { margin: 8px 0 0; }
+  .article__title { margin: 0; font-size: 22px; line-height: 1.25; color: var(--ink); }
 
-  .article__body {
-    margin-left: calc((100% + var(--gutter)) / 12 * 3);
-    max-width: 62ch;
-    font-size: 21px;
-    line-height: 1.65;
-  }
+  .article__body { font-size: 16px; line-height: 1.7; }
   .article__body :global(p) { margin: 0 0 1.1em; }
   .article__body :global(h2),
   .article__body :global(h3) {
     font-family: var(--mono);
     font-weight: 400;
-    font-size: 12px;
+    font-size: 10px;
     letter-spacing: var(--label-track);
     text-transform: uppercase;
     color: var(--ink);
     -webkit-text-stroke: 0;
     margin: 2.4em 0 1em;
   }
-  .article__body :global(a) { color: var(--ink); text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .article__body :global(blockquote) { margin: 1.6em 0; padding-left: 1.2em; border-left: 1px solid var(--rule); }
-  .article__body :global(hr) { border: 0; border-top: 1px solid var(--rule-faint); margin: 2.4em 0; }
+  .article__body :global(a) { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .article__body :global(blockquote) { margin: 1.4em 0; padding-left: 1em; border-left: 1px solid var(--rule-faint); }
+  .article__body :global(hr) { border: 0; margin: 2em 0; }
   .article__body :global(code) { font-family: var(--mono); font-size: 0.8em; -webkit-text-stroke: 0; }
   .article__body :global(img) { max-width: 100%; height: auto; filter: grayscale(1); mix-blend-mode: multiply; }
   .article__body :global(ul), .article__body :global(ol) { padding-left: 1.2em; }
 
-  .article__end { margin: 72px 0 0 calc((100% + var(--gutter)) / 12 * 3); display: flex; align-items: center; gap: 18px; }
-
-  @media (max-width: 760px) {
-    .article__meta, .article__title { grid-column: 1 / -1; }
-    .article__body, .article__end { margin-left: 0; }
-    .article__body { font-size: 19px; }
-  }
+  .article__back { margin: 56px 0 0; }
+  .article__back a { color: var(--ink-soft); text-decoration: none; }
+  .article__back a:hover { color: var(--ink); }
 </style>
