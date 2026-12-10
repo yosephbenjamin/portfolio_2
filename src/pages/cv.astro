@@ -8,7 +8,6 @@ type Section = { title: string; entries?: Entry[]; list?: string[] };
 
 const section = site.sections.find((s) => s.id === 'cv')!;
 const sections = cv.sections as Section[];
-const pad = (n: number) => String(n).padStart(2, '0');
 
 // The same entries, mirrored and blurred, show through from "the back of the page".
 const ghostLines = sections.flatMap((s) =>
@@ -17,24 +16,20 @@ const ghostLines = sections.flatMap((s) =>
 ---
 
 <Base title={section.label} section="cv" ghost={{ page: 'cv', word: section.label, lines: ghostLines }}>
-  <header class="page-head grid reveal">
-    <p class="page-head__fig label label--soft">[{section.number}] — Curriculum vitae</p>
+  <header class="page-head reveal">
     <h1 class="page-head__title">{section.label}</h1>
-    <p class="page-head__count label label--soft">{site.name}</p>
   </header>
 
   <div class="cv reveal reveal--2">
     {sections.map((s, i) => (
-      <section class="cv__section grid" aria-labelledby={`cv-${i}`}>
-        <h2 class="cv__title label" id={`cv-${i}`}>
-          <span class="label--soft">{section.number}.{i + 1}</span> {s.title}
-        </h2>
+      <section aria-labelledby={`cv-${i}`}>
+        <h2 class="cv__title label label--soft" id={`cv-${i}`}>{s.title}</h2>
 
         {s.entries && (
           <ul class="cv__entries">
             {s.entries.map((e) => (
               <li class="cv__entry">
-                <p class="cv__what serif">{e.what}{e.where && <span class="cv__where"> — {e.where}</span>}</p>
+                <p class="cv__what serif">{e.what}{e.where && <span class="cv__where">, {e.where}</span>}</p>
                 {e.when && <p class="cv__when label label--soft">{e.when}</p>}
                 {e.detail && <p class="cv__detail serif">{e.detail}</p>}
               </li>
@@ -42,47 +37,29 @@ const ghostLines = sections.flatMap((s) =>
           </ul>
         )}
 
-        {s.list && (
-          <ul class="cv__list label">
-            {s.list.map((item) => <li>{item}</li>)}
-          </ul>
-        )}
+        {s.list && <p class="cv__list serif">{s.list.join(', ')}</p>}
       </section>
     ))}
   </div>
 </Base>
 
 <style>
-  .cv__section {
-    padding: 30px 0 34px;
-    border-top: 1px solid var(--rule);
-    align-items: start;
-  }
-  .cv__section + .cv__section { border-top-color: var(--rule-faint); }
-  .cv__title { grid-column: 1 / span 3; margin: 4px 0 0; }
-
-  .cv__entries, .cv__list { grid-column: 4 / -1; list-style: none; margin: 0; padding: 0; }
+  .cv { display: grid; gap: 44px; }
+  .cv__title { margin: 0 0 14px; }
+  .cv__entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .cv__entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--gutter);
-    padding: 0 0 22px;
+    column-gap: 20px;
   }
-  .cv__entry:last-child { padding-bottom: 0; }
-  .cv__what { margin: 0; font-size: 21px; line-height: 1.4; color: var(--ink); }
+  .cv__what { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
   .cv__where { color: var(--ink-serif); }
-  .cv__when { margin: 4px 0 0; text-align: right; white-space: nowrap; }
-  .cv__detail { grid-column: 1; margin: 4px 0 0; font-size: 17px; line-height: 1.5; max-width: 60ch; }
-
-  .cv__list { display: flex; flex-wrap: wrap; gap: 8px 10px; }
-  .cv__list li { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 12px; }
+  .cv__when { margin: 2px 0 0; text-align: right; white-space: nowrap; }
+  .cv__detail { grid-column: 1; margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; }
+  .cv__list { margin: 0; font-size: 15px; }
 
   @media (max-width: 760px) {
-    .cv__title, .cv__entries, .cv__list { grid-column: 1 / -1; }
-    .cv__title { margin-bottom: 18px; }
     .cv__entry { grid-template-columns: 1fr; }
-    .cv__when { text-align: left; order: -1; margin: 0 0 4px; }
-    .cv__what { font-size: 19px; }
-    .cv__detail { font-size: 16px; }
+    .cv__when { text-align: left; order: -1; margin: 0 0 2px; }
   }
 </style>

@@ -3,11 +3,8 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Not found" ghost={{ page: 'notfound' }}>
-  <header class="page-head grid reveal">
-    <p class="page-head__fig label label--soft">FIG 404</p>
+  <header class="page-head reveal">
     <h1 class="page-head__title">Page not found</h1>
   </header>
-  <p class="label reveal reveal--2" style="margin-left: calc((100% + var(--gutter)) / 12 * 3)">
-    <a href="/">Back to the index</a>
-  </p>
+  <p class="label reveal reveal--2"><a href="/" style="color: var(--ink-soft)">{'Home'}</a></p>
 </Base>

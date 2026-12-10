@@ -8,6 +8,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) => z.object({
     order: z.number(),
+    // true = hidden from the site (a template or work in progress)
+    draft: z.boolean().default(false),
     title: z.string(),
     year: z.string(),
     summary: z.string(),

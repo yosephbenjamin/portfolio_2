@@ -1,5 +1,6 @@
 ---
 # PLACEHOLDER. Replace the text after each colon. Lines starting with # are notes and are ignored.
+draft: true                        # hidden until you change this to false
 order: 1                          # position in the list (1 = first)
 title: "Project 01"
 year: "Year to come"

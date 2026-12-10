@@ -25,11 +25,6 @@ interface Props {
 
 const { title, section, ghost, develop = false, description = site.description, bare = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
-const current = site.sections.find((s) => s.id === section);
-const sheetNo = current ? Number(current.number) + 1 : 1;
-const sheetTotal = site.sections.length + 1;
-const pad = (n: number) => String(n).padStart(2, '0');
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -63,42 +58,25 @@ const year = new Date().getFullYear();
     <Ghost {...ghost} />
     <div class="vellum" aria-hidden="true"></div>
 
-    <div class="crop crop--tl" aria-hidden="true"></div>
-    <div class="crop crop--tr" aria-hidden="true"></div>
-    <div class="crop crop--bl" aria-hidden="true"></div>
-    <div class="crop crop--br" aria-hidden="true"></div>
-    <div class="edge-caption edge-caption--left" aria-hidden="true">{site.name} — {site.role}</div>
-    <div class="edge-caption edge-caption--right" aria-hidden="true">
-      Sheet {pad(sheetNo)} / {pad(sheetTotal)}{current ? ` — ${current.label}` : ''}
-    </div>
-
     <div class="frame">
-      {!bare && <header class="masthead">
-        <a class="masthead__id label" href="/" aria-label={`${site.name}, home`}>
-          <span>{site.name}</span>
-          <span class="label--soft">{site.role}</span>
-        </a>
-        <nav aria-label="Main">
-          <ul class="masthead__nav label">
-            {site.sections.map((s) => (
-              <li>
-                <a href={s.href} aria-current={s.id === section ? 'page' : undefined} data-ghost={s.id}>
-                  <span class="num">[{s.number}]</span>{s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>}
+      {!bare && (
+        <header class="masthead label">
+          <a class="masthead__id" href="/">{site.name}</a>
+          <nav aria-label="Main">
+            <ul class="masthead__nav">
+              {site.sections.map((s) => (
+                <li>
+                  <a href={s.href} aria-current={s.id === section ? 'page' : undefined} data-ghost={s.id}>{s.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </header>
+      )}
 
       <main class="sheet" id="main">
         <slot />
       </main>
-
-      <footer class="colophon label label--soft">
-        <span>© {year} {site.name}</span>
-        <span>Sheet {pad(sheetNo)} / {pad(sheetTotal)}</span>
-      </footer>
     </div>
 
     <div class="grain" aria-hidden="true"></div>
@@ -116,13 +94,10 @@ const year = new Date().getFullYear();
   .develop .paper-tone { animation: dev-paper 2400ms var(--ease) backwards; }
   .develop .ghost { animation: dev-ghost 3200ms var(--ease-out) 500ms backwards; }
   .develop .frame { animation: dev-ink 1800ms var(--ease-out) 1300ms backwards; }
-  .develop .crop, .develop .edge-caption { animation: dev-ink 1400ms var(--ease-out) 1900ms backwards; }
   @keyframes dev-paper { from { opacity: 0; } }
   @keyframes dev-ghost { from { opacity: 0; filter: blur(14px) contrast(0.4); } }
   @keyframes dev-ink { from { opacity: 0; filter: blur(7px); } }
   .no-develop .develop .paper-tone,
   .no-develop .develop .ghost,
-  .no-develop .develop .frame,
-  .no-develop .develop .crop,
-  .no-develop .develop .edge-caption { animation: none; }
+  .no-develop .develop .frame { animation: none; }
 </style>
