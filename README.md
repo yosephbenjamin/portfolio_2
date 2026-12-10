@@ -15,7 +15,7 @@ Everything you'd normally want to change is in **`src/content/`**:
 | What | File |
 | --- | --- |
 | Name, the "elec/quantum student" line, section names | `src/content/site.json` |
-| Ghost-layer phrases and symbols (the faint background text) | `src/content/site.json` → `ghost` |
+| Landing-page background phrases and symbols (the faint text) | `src/content/site.json` → `ghost` |
 | CV (education, experience, awards, languages, skills) | `src/content/cv.json` |
 | LinkedIn / GitHub links | `src/content/connect.json` |
 | Projects (one file per project) | `src/content/projects/*.md` |

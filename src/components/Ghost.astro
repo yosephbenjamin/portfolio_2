@@ -3,10 +3,12 @@
  * The ghost layer: faint, blurred type and drawings sitting "behind the sheet".
  * Decoration only, hidden from screen readers.
  *
- * Words come from src/content/site.json (ghost.phrases and ghost.symbols),
- * so you can change them there without touching this file.
+ * Every page has its own set: nothing in the background repeats, on one page or
+ * across pages (the build stops with an error if something does). The landing
+ * page's words come from src/content/site.json (ghost.phrases and ghost.symbols);
+ * the other pages' symbols are set below.
  *
- * Each item: kind (text | block | bloch | circuit | wave), depth (far | mid | near),
+ * Each item: kind (text, block, or one of the drawings), depth (far | mid | near),
  * position (top/left/right/bottom), size, a transform (mirror, rot, rot-m, flip),
  * and `desktop: true` to hide it on phones (keeps mobile light).
  * `key` lets a foreground element "bring it forward" on hover (data-ghost="key").
@@ -15,7 +17,7 @@ import site from '../content/site.json';
 
 interface Props {
   page: 'home' | 'projects' | 'cv' | 'writing' | 'article' | 'connect' | 'notfound';
-  /** big word for this page, e.g. the section name or an article title */
+  /** an article's title, mirrored behind it */
   word?: string;
   /** lines for a mirrored "back of the page" text block */
   lines?: string[];
@@ -27,10 +29,15 @@ const symbols: string[] = site.ghost.symbols.length ? site.ghost.symbols : [''];
 const phrase = (i: number) => phrases[i % phrases.length];
 const symbol = (i: number) => symbols[i % symbols.length];
 
+type Drawing =
+  | 'bloch' | 'circuit'                                  // landing page
+  | 'smith' | 'junction' | 'bode' | 'phasor' | 'hysteresis' | 'coupled' | 'wave';
 type Item = {
-  kind: 'text' | 'block' | 'bloch' | 'circuit' | 'wave';
+  kind: 'text' | 'block' | Drawing;
   text?: string;
   lines?: string[];
+  /** content comes from the page (an article title, CV lines), not this file */
+  dynamic?: boolean;
   depth: 'far' | 'mid' | 'near';
   font?: 'a' | 'b' | 'serif';
   t?: 'mirror' | 'rot' | 'rot-m' | 'flip';
@@ -50,72 +57,90 @@ const layouts: Record<Props['page'], Item[]> = {
     { kind: 'text', text: phrase(0), font: 'b', depth: 'mid', t: 'mirror', pos: { top: '62vh', left: '22vw' }, size: 'clamp(30px, 5.4vw, 92px)' },
     { kind: 'bloch', depth: 'mid', pos: { top: '44vh', left: '4vw' }, width: 'clamp(160px, 22vw, 320px)' },
     { kind: 'circuit', depth: 'far', pos: { bottom: '8vh', right: '3vw' }, width: 'clamp(280px, 40vw, 620px)', desktop: true },
-    { kind: 'text', text: symbol(2), font: 'serif', depth: 'mid', t: 'flip', pos: { bottom: '4vh', left: '8vw' }, size: 'clamp(26px, 3.6vw, 56px)', desktop: true },
+    { kind: 'text', text: symbol(1), font: 'serif', depth: 'mid', t: 'flip', pos: { bottom: '4vh', left: '8vw' }, size: 'clamp(26px, 3.6vw, 56px)', desktop: true },
     ...sections.map((s, i): Item => ({
       kind: 'text', text: s.label.toUpperCase(), font: 'a', depth: 'far', t: 'rot',
       pos: { top: `${30 + i * 3}vh`, right: `${-4 + i * 7}vw` }, size: 'clamp(46px, 7vw, 120px)', key: s.id, desktop: true,
     })),
   ],
+  // curl of E (Faraday), a Smith chart, a transmon
   projects: [
-    { kind: 'text', text: word.toUpperCase(), font: 'a', depth: 'far', t: 'rot', pos: { top: '40vh', right: '-14vw' }, size: 'clamp(90px, 16vw, 280px)' },
-    { kind: 'circuit', depth: 'mid', pos: { top: '14vh', left: '30vw' }, width: 'clamp(260px, 44vw, 700px)' },
-    { kind: 'text', text: phrase(0), font: 'b', depth: 'mid', t: 'mirror', pos: { top: '120vh', left: '-2vw' }, size: 'clamp(30px, 5vw, 86px)', desktop: true },
-    { kind: 'text', text: symbol(4), font: 'serif', depth: 'near', pos: { top: '78vh', left: '4vw' }, size: 'clamp(48px, 8vw, 140px)', desktop: true },
-    { kind: 'wave', depth: 'far', pos: { top: '170vh', right: '6vw' }, width: 'clamp(260px, 40vw, 640px)', desktop: true },
+    { kind: 'text', text: '∇ × E', font: 'serif', depth: 'far', t: 'rot', pos: { top: '34vh', right: '-6vw' }, size: 'clamp(90px, 15vw, 260px)' },
+    { kind: 'smith', depth: 'mid', pos: { top: '12vh', left: '4vw' }, width: 'clamp(170px, 24vw, 360px)' },
+    { kind: 'junction', depth: 'near', pos: { top: '66vh', left: '30vw' }, width: 'clamp(110px, 12vw, 190px)', desktop: true },
   ],
+  // characteristic impedance, a Bode plot, an RC time constant, the CV mirrored
   cv: [
-    { kind: 'text', text: word.toUpperCase(), font: 'a', depth: 'far', t: 'mirror', pos: { top: '6vh', right: '2vw' }, size: 'clamp(140px, 30vw, 520px)' },
-    { kind: 'block', lines, depth: 'mid', t: 'mirror', pos: { top: '70vh', left: '-4vw' }, width: 'min(62vw, 760px)', size: 'clamp(18px, 2vw, 28px)', desktop: true },
-    { kind: 'bloch', depth: 'mid', pos: { top: '150vh', right: '8vw' }, width: 'clamp(160px, 20vw, 300px)' },
-    { kind: 'text', text: symbol(2), font: 'serif', depth: 'near', t: 'rot-m', pos: { top: '230vh', left: '2vw' }, size: 'clamp(28px, 3.6vw, 60px)', desktop: true },
-    { kind: 'text', text: phrase(0), font: 'b', depth: 'far', pos: { top: '300vh', right: '-6vw' }, size: 'clamp(36px, 6vw, 104px)', desktop: true },
+    { kind: 'text', text: 'Z₀', font: 'serif', depth: 'far', t: 'mirror', pos: { top: '4vh', right: '4vw' }, size: 'clamp(150px, 28vw, 480px)' },
+    { kind: 'block', lines, dynamic: true, depth: 'mid', t: 'mirror', pos: { top: '70vh', left: '-4vw' }, width: 'min(62vw, 760px)', size: 'clamp(18px, 2vw, 28px)', desktop: true },
+    { kind: 'bode', depth: 'mid', pos: { top: '150vh', right: '5vw' }, width: 'clamp(240px, 34vw, 540px)' },
+    { kind: 'text', text: 'τ = RC', font: 'serif', depth: 'near', t: 'rot-m', pos: { top: '230vh', left: '3vw' }, size: 'clamp(30px, 4vw, 66px)', desktop: true },
   ],
+  // a rotating phasor, its Euler form, the Laplace transform
   writing: [
-    { kind: 'text', text: word.toUpperCase(), font: 'a', depth: 'far', t: 'rot-m', pos: { top: '46vh', left: '-16vw' }, size: 'clamp(90px, 15vw, 260px)' },
-    { kind: 'block', lines, depth: 'mid', t: 'mirror', pos: { top: '18vh', right: '-2vw' }, width: 'min(46vw, 560px)', size: 'clamp(20px, 2.4vw, 34px)', desktop: true },
-    { kind: 'text', text: symbol(0), font: 'serif', depth: 'near', pos: { top: '62vh', right: '12vw' }, size: 'clamp(90px, 16vw, 260px)' },
-    { kind: 'text', text: phrase(0), font: 'b', depth: 'mid', t: 'flip', pos: { top: '96vh', left: '10vw' }, size: 'clamp(28px, 4.6vw, 80px)', desktop: true },
+    { kind: 'text', text: 'exp(jωt)', font: 'serif', depth: 'far', t: 'rot-m', pos: { top: '40vh', left: '-12vw' }, size: 'clamp(70px, 11vw, 190px)' },
+    { kind: 'phasor', depth: 'mid', pos: { top: '14vh', right: '8vw' }, width: 'clamp(150px, 20vw, 300px)' },
+    { kind: 'text', text: 'ℒ{f(t)}', font: 'serif', depth: 'near', t: 'flip', pos: { top: '70vh', right: '16vw' }, size: 'clamp(36px, 5vw, 84px)', desktop: true },
+    { kind: 'block', lines, dynamic: true, depth: 'mid', t: 'mirror', pos: { top: '96vh', left: '6vw' }, width: 'min(46vw, 560px)', size: 'clamp(20px, 2.4vw, 34px)', desktop: true },
   ],
+  // the article's own title, a B–H hysteresis loop, Gauss's law
   article: [
-    { kind: 'text', text: word.toUpperCase(), font: 'a', depth: 'far', t: 'mirror', pos: { top: '10vh', left: '-6vw' }, size: 'clamp(60px, 10vw, 180px)' },
-    { kind: 'text', text: phrase(0), font: 'b', depth: 'mid', t: 'rot', pos: { top: '60vh', right: '-18vw' }, size: 'clamp(30px, 4.4vw, 76px)', desktop: true },
-    { kind: 'wave', depth: 'far', pos: { top: '90vh', left: '4vw' }, width: 'clamp(240px, 36vw, 560px)', desktop: true },
-    { kind: 'text', text: symbol(1), font: 'serif', depth: 'near', pos: { top: '30vh', right: '8vw' }, size: 'clamp(90px, 14vw, 220px)' },
+    { kind: 'text', text: word.toUpperCase(), dynamic: true, font: 'a', depth: 'far', t: 'mirror', pos: { top: '10vh', left: '-6vw' }, size: 'clamp(60px, 10vw, 180px)' },
+    { kind: 'hysteresis', depth: 'mid', pos: { top: '46vh', right: '6vw' }, width: 'clamp(160px, 22vw, 340px)' },
+    { kind: 'text', text: '∇ · D = ρ', font: 'serif', depth: 'near', t: 'rot', pos: { top: '110vh', left: '2vw' }, size: 'clamp(34px, 4.6vw, 78px)', desktop: true },
   ],
+  // coupling: mutual inductance, two capacitively coupled transmons
   connect: [
-    { kind: 'text', text: word.toUpperCase(), font: 'a', depth: 'far', t: 'mirror', pos: { top: '54vh', left: '-4vw' }, size: 'clamp(80px, 17vw, 300px)' },
-    { kind: 'text', text: symbol(3), font: 'serif', depth: 'near', pos: { top: '14vh', right: '8vw' }, size: 'clamp(80px, 15vw, 250px)' },
-    { kind: 'bloch', depth: 'mid', pos: { top: '30vh', left: '10vw' }, width: 'clamp(150px, 20vw, 300px)', desktop: true },
-    { kind: 'text', text: phrase(0), font: 'b', depth: 'mid', t: 'rot', pos: { top: '40vh', right: '-16vw' }, size: 'clamp(26px, 4vw, 70px)', desktop: true },
+    { kind: 'text', text: 'M₁₂', font: 'serif', depth: 'far', t: 'mirror', pos: { top: '50vh', left: '-2vw' }, size: 'clamp(110px, 20vw, 340px)' },
+    { kind: 'coupled', depth: 'mid', pos: { top: '12vh', right: '5vw' }, width: 'clamp(230px, 32vw, 500px)' },
+    { kind: 'text', text: 'k = M / √(L₁L₂)', font: 'serif', depth: 'near', t: 'flip', pos: { bottom: '8vh', right: '10vw' }, size: 'clamp(26px, 3.4vw, 56px)', desktop: true },
   ],
+  // nothing here: a lone wave packet
   notfound: [
     { kind: 'text', text: '404', font: 'a', depth: 'far', t: 'mirror', pos: { top: '18vh', left: '8vw' }, size: 'clamp(160px, 34vw, 560px)' },
-    { kind: 'text', text: symbol(5), font: 'serif', depth: 'mid', pos: { top: '62vh', right: '8vw' }, size: 'clamp(40px, 7vw, 120px)' },
+    { kind: 'wave', depth: 'mid', pos: { top: '62vh', right: '6vw' }, width: 'clamp(240px, 36vw, 560px)' },
   ],
 };
 
-const items = layouts[page];
+// Guard: no background element may appear twice anywhere on the site.
+{
+  const seen = new Map<string, string>();
+  for (const [p, list] of Object.entries(layouts)) {
+    for (const it of list) {
+      if (it.dynamic) continue;
+      const sig = it.kind === 'text' ? `text:${it.text}` : it.kind;
+      if (seen.has(sig)) throw new Error(`Ghost layer: "${sig}" is used on both "${seen.get(sig)}" and "${p}". Each background element must be unique.`);
+      seen.set(sig, p);
+    }
+  }
+}
 
-// A Gaussian wave packet, drawn once at build time.
-const wavePath = (() => {
-  const pts: string[] = [];
-  for (let x = 0; x <= 600; x += 3) {
-    const u = (x - 300) / 95;
-    const y = 80 - 64 * Math.exp(-u * u) * Math.cos((x - 300) / 9.5);
-    pts.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
-  }
-  return pts.join(' ');
-})();
-const envelope = (() => {
-  const up: string[] = [];
-  for (let x = 0; x <= 600; x += 6) {
-    const u = (x - 300) / 95;
-    up.push(`${x === 0 ? 'M' : 'L'}${x},${(80 - 64 * Math.exp(-u * u)).toFixed(1)}`);
-  }
-  return up.join(' ');
-})();
+const items = layouts[page].filter((it) => it.kind !== 'block' || (it.lines && it.lines.length));
+
+const pts = (f: (x: number) => number, x0: number, x1: number, step: number) => {
+  const out: string[] = [];
+  for (let x = x0; x <= x1 + 1e-9; x += step) out.push(`${out.length ? 'L' : 'M'}${x.toFixed(1)},${f(x).toFixed(1)}`);
+  return out.join(' ');
+};
+
+// A Gaussian wave packet (404).
+const wavePath = pts((x) => { const u = (x - 300) / 95; return 80 - 64 * Math.exp(-u * u) * Math.cos((x - 300) / 9.5); }, 0, 600, 3);
+const envelope = pts((x) => { const u = (x - 300) / 95; return 80 - 64 * Math.exp(-u * u); }, 0, 600, 6);
+
+// Smith chart: constant-resistance circles and constant-reactance arcs.
+const smithR = [0.33, 1, 3].map((r) => ({ cx: 100 + (100 * r) / (1 + r), r: 100 / (1 + r) }));
+const smithX = [0.5, 1, 2];
+
+// Bode plot of a first-order low-pass: magnitude (solid) and phase (dashed).
+const ratio = (x: number) => Math.pow(10, (x - 230) / 150);
+const bodeMag = pts((x) => 40 + 3.2 * 10 * Math.log10(1 + ratio(x) ** 2), 40, 600, 4);
+const bodePhase = pts((x) => 120 + 0.95 * (Math.atan(ratio(x)) * 180) / Math.PI, 40, 600, 4);
+
+// B–H hysteresis loop: two shifted tanh branches.
+const hyst = (sign: number) => pts((x) => 110 - 80 * Math.tanh((x - 130 + sign * 34) / 30), 10, 250, 3);
 
 const depthFactor = { far: 0.22, mid: 0.13, near: 0.06 };
+const mathFont = "'Cambria Math', 'STIX Two Math', Cambria, 'Times New Roman', serif";
 
 const styleFor = (it: Item) => {
   const s: string[] = Object.entries(it.pos).map(([k, v]) => `${k}:${v}`);
@@ -189,6 +214,106 @@ const styleFor = (it: Item) => {
               <line x1="497" y1={y + 12} x2="510" y2={y - 12} />
             </g>
           ))}
+        </svg>
+      )}
+
+      {it.kind === 'smith' && (
+        <svg class="g__ink" viewBox="-6 -6 212 212" fill="none" stroke="currentColor" stroke-width="1.4">
+          <defs><clipPath id="g-smith-clip"><circle cx="100" cy="100" r="100" /></clipPath></defs>
+          <circle cx="100" cy="100" r="100" stroke-width="2" />
+          <line x1="0" y1="100" x2="200" y2="100" />
+          {smithR.map((c) => <circle cx={c.cx} cy="100" r={c.r} />)}
+          <g clip-path="url(#g-smith-clip)">
+            {smithX.flatMap((x) => [
+              <circle cx="200" cy={100 - 100 / x} r={100 / x} />,
+              <circle cx="200" cy={100 + 100 / x} r={100 / x} stroke-dasharray="4 5" />,
+            ])}
+          </g>
+          <circle cx="138" cy="72" r="4" fill="currentColor" />
+          <text x="146" y="66" font-family={mathFont} font-size="18" fill="currentColor" stroke="none">Γ</text>
+        </svg>
+      )}
+
+      {it.kind === 'junction' && (
+        <svg class="g__ink" viewBox="0 0 200 230" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="100" y1="0" x2="100" y2="40" />
+          <line x1="50" y1="40" x2="150" y2="40" />
+          <line x1="50" y1="40" x2="50" y2="95" /><line x1="50" y1="135" x2="50" y2="180" />
+          <rect x="30" y="95" width="40" height="40" />
+          <line x1="30" y1="95" x2="70" y2="135" /><line x1="70" y1="95" x2="30" y2="135" />
+          <line x1="150" y1="40" x2="150" y2="108" /><line x1="150" y1="122" x2="150" y2="180" />
+          <line x1="128" y1="108" x2="172" y2="108" stroke-width="3" /><line x1="128" y1="122" x2="172" y2="122" stroke-width="3" />
+          <line x1="50" y1="180" x2="150" y2="180" />
+          <line x1="100" y1="180" x2="100" y2="200" />
+          <line x1="80" y1="200" x2="120" y2="200" /><line x1="87" y1="208" x2="113" y2="208" /><line x1="94" y1="216" x2="106" y2="216" />
+          <g font-family={mathFont} font-size="17" fill="currentColor" stroke="none">
+            <text x="0" y="90">E</text><text x="11" y="95" font-size="11">J</text>
+            <text x="180" y="120">C</text>
+          </g>
+        </svg>
+      )}
+
+      {it.kind === 'bode' && (
+        <svg class="g__ink" viewBox="0 0 610 230" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="40" y1="10" x2="40" y2="220" stroke-width="1.2" />
+          <line x1="40" y1="40" x2="610" y2="40" stroke-width="1.2" />
+          {[80, 230, 380, 530].map((x) => <line x1={x} y1="34" x2={x} y2="46" stroke-width="1.2" />)}
+          <path d={bodeMag} />
+          <path d={bodePhase} stroke-dasharray="6 6" stroke-width="1.5" />
+          <circle cx="230" cy="49.6" r="4" fill="currentColor" />
+          <g font-family={mathFont} font-size="16" fill="currentColor" stroke="none">
+            <text x="0" y="45">dB</text><text x="214" y="28">ω<tspan font-size="11" dy="4">c</tspan></text>
+          </g>
+        </svg>
+      )}
+
+      {it.kind === 'phasor' && (
+        <svg class="g__ink" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="120" cy="120" r="90" stroke-dasharray="4 6" />
+          <line x1="14" y1="120" x2="226" y2="120" /><line x1="120" y1="226" x2="120" y2="14" />
+          <line x1="120" y1="120" x2="194" y2="68" stroke-width="2.6" />
+          <path d="M194 68 L180 70 M194 68 L187 80" stroke-width="2.6" />
+          <line x1="120" y1="120" x2="84" y2="66" stroke-width="2" />
+          <path d="M84 66 L86 79 M84 66 L95 72" stroke-width="2" />
+          <line x1="194" y1="68" x2="194" y2="120" stroke-dasharray="3 4" />
+          <path d="M156 120 A36 36 0 0 0 149 99" />
+          <g font-family={mathFont} font-size="16" fill="currentColor" stroke="none">
+            <text x="204" y="140">Re</text><text x="128" y="20">Im</text><text x="160" y="112">ωt</text>
+          </g>
+        </svg>
+      )}
+
+      {it.kind === 'hysteresis' && (
+        <svg class="g__ink" viewBox="0 0 260 220" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="0" y1="110" x2="260" y2="110" stroke-width="1.2" />
+          <line x1="130" y1="0" x2="130" y2="220" stroke-width="1.2" />
+          <path d={hyst(1)} /><path d={hyst(-1)} />
+          <g font-family={mathFont} font-size="17" fill="currentColor" stroke="none">
+            <text x="138" y="14">B</text><text x="246" y="128">H</text>
+          </g>
+        </svg>
+      )}
+
+      {it.kind === 'coupled' && (
+        <svg class="g__ink" viewBox="0 0 440 210" fill="none" stroke="currentColor" stroke-width="2">
+          {[0, 260].map((dx) => (
+            <g transform={`translate(${dx} 0)`}>
+              <line x1="40" y1="30" x2="140" y2="30" />
+              <line x1="40" y1="30" x2="40" y2="80" /><line x1="40" y1="120" x2="40" y2="160" />
+              <rect x="20" y="80" width="40" height="40" />
+              <line x1="20" y1="80" x2="60" y2="120" /><line x1="60" y1="80" x2="20" y2="120" />
+              <line x1="140" y1="30" x2="140" y2="93" /><line x1="140" y1="107" x2="140" y2="160" />
+              <line x1="118" y1="93" x2="162" y2="93" stroke-width="3" /><line x1="118" y1="107" x2="162" y2="107" stroke-width="3" />
+              <line x1="40" y1="160" x2="140" y2="160" />
+              <line x1="90" y1="160" x2="90" y2="178" />
+              <line x1="72" y1="178" x2="108" y2="178" /><line x1="79" y1="186" x2="101" y2="186" /><line x1="86" y1="194" x2="94" y2="194" />
+            </g>
+          ))}
+          <line x1="140" y1="30" x2="213" y2="30" /><line x1="227" y1="30" x2="300" y2="30" />
+          <line x1="213" y1="10" x2="213" y2="50" stroke-width="3" /><line x1="227" y1="10" x2="227" y2="50" stroke-width="3" />
+          <g font-family={mathFont} font-size="16" fill="currentColor" stroke="none">
+            <text x="210" y="72">C</text><text x="221" y="76" font-size="11">g</text>
+          </g>
         </svg>
       )}
 

@@ -199,6 +199,8 @@ em, i, cite { font-style: normal; }
 .g > .g__focus { filter: blur(max(1.5px, 0.012em)); }
 .g.is-forward { opacity: 0.24; }
 .g.is-forward > .g__focus { opacity: 1; }
+/* on a tap it has to show before the next page loads, so it fades in faster */
+.g.is-tapped, .g.is-tapped > .g__focus { transition-duration: var(--quick); }
 
 /* Slow parallax. Where the browser supports scroll-driven animations it runs
    entirely on the GPU thread, perfectly in step with scrolling. --scroll-max
@@ -309,6 +311,13 @@ em, i, cite { font-style: normal; }
   .sheet { margin-left: 0; }
   .page-head { margin: 64px 0 32px; }
   .g--desktop { display: none; }
+  /* the section words stay out of sight on phones until their link is tapped */
+  .g--desktop[data-ghost-key] {
+    display: block; opacity: 0;
+    /* one shows at a time, in the open space below the links */
+    top: 60vh !important; right: 8vw !important; font-size: 64px !important;
+  }
+  .g--desktop[data-ghost-key].is-forward { opacity: 0.24; }
   .g--far > .g__ink { filter: blur(max(6px, 0.045em)); }
 }
 

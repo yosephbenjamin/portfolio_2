@@ -11,17 +11,13 @@
     { "id": "connect", "number": "04", "label": "Connect", "href": "/connect/" }
   ],
   "ghost": {
-    "_help": "The faint, blurred text behind every page. Add, remove or change lines freely.",
+    "_help": "The faint, blurred text behind the landing page. The other pages have their own background symbols, set in src/components/Ghost.astro.",
     "phrases": [
       "intention is the new attention"
     ],
     "symbols": [
       "Φ₀",
-      "ħ",
-      "iħ ∂ψ/∂t = Ĥψ",
-      "⟨ψ|φ⟩",
-      "H ⊗ H",
-      "|0⟩ + |1⟩"
+      "iħ ∂ψ/∂t = Ĥψ"
     ]
   }
 }
