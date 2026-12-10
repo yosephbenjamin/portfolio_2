@@ -185,7 +185,8 @@ em, i, cite { font-style: normal; }
 
 .g--a { font-family: var(--ghost-a); }
 .g--b { font-family: var(--ghost-b); }
-.g--serif { font-family: var(--serif); }
+/* symbols: Sedan first, then math fonts for Greek letters and subscripts */
+.g--serif { font-family: 'Sedan', 'Cambria Math', 'STIX Two Math', 'Cambria', 'Times New Roman', serif; }
 .g--block {
   white-space: normal;
   font-family: var(--serif);
