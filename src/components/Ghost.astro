@@ -126,7 +126,11 @@ const styleFor = (it: Item) => {
 ---
 
 <div class="ghost" aria-hidden="true" data-ghost-layer>
-  {items.map((it) => (
+  {/* Three planes, one per depth. Each plane slides as a single GPU layer on
+      scroll; the blurred items inside are painted once and cached. */}
+  {(['far', 'mid', 'near'] as const).map((d) => (
+  <div class="ghost__plane" style={`--depth:${depthFactor[d]}`} data-depth={depthFactor[d]}>
+  {items.filter((it) => it.depth === d).map((it) => (
     <div
       class:list={[
         'g',
@@ -137,15 +141,15 @@ const styleFor = (it: Item) => {
         it.desktop && 'g--desktop',
       ]}
       style={styleFor(it)}
-      data-depth={depthFactor[it.depth]}
       data-ghost-key={it.key}
     >
-      {it.kind === 'text' && it.text}
+      {it.kind === 'text' && <div class="g__ink">{it.text}</div>}
+      {it.kind === 'text' && it.key && <div class="g__ink g__focus">{it.text}</div>}
 
-      {it.kind === 'block' && it.lines?.map((l) => <p style="margin:0 0 .5em">{l}</p>)}
+      {it.kind === 'block' && <div class="g__ink">{it.lines?.map((l) => <p style="margin:0 0 .5em">{l}</p>)}</div>}
 
       {it.kind === 'bloch' && (
-        <svg viewBox="0 0 220 240" fill="none" stroke="currentColor" stroke-width="1.6">
+        <svg class="g__ink" viewBox="0 0 220 240" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="110" cy="120" r="88" />
           <ellipse cx="110" cy="120" rx="88" ry="24" stroke-dasharray="5 6" />
           <path d="M22 120 A88 24 0 0 0 198 120" />
@@ -161,7 +165,7 @@ const styleFor = (it: Item) => {
       )}
 
       {it.kind === 'circuit' && (
-        <svg viewBox="0 0 620 190" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="g__ink" viewBox="0 0 620 190" fill="none" stroke="currentColor" stroke-width="2">
           <g font-family="serif" font-size="20" fill="currentColor" stroke="none">
             <text x="0" y="37">|0⟩</text><text x="0" y="102">|0⟩</text><text x="0" y="167">|0⟩</text>
           </g>
@@ -189,12 +193,14 @@ const styleFor = (it: Item) => {
       )}
 
       {it.kind === 'wave' && (
-        <svg viewBox="0 0 600 170" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="g__ink" viewBox="0 0 600 170" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="0" y1="80" x2="600" y2="80" stroke-width="1" />
           <path d={envelope} stroke-dasharray="4 6" stroke-width="1.2" />
           <path d={wavePath} />
         </svg>
       )}
     </div>
+  ))}
+  </div>
   ))}
 </div>

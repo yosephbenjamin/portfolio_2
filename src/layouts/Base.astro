@@ -4,6 +4,9 @@ import '@fontsource/sedan/400.css';
 import '@fontsource/redaction-70/400.css';
 import '@fontsource/redaction-100/400.css';
 import '../styles/global.css';
+// The two text fonts are preloaded so text appears in its final shape at once (no reflow jump).
+import syneMonoUrl from '@fontsource/syne-mono/files/syne-mono-latin-400-normal.woff2?url';
+import sedanUrl from '@fontsource/sedan/files/sedan-latin-400-normal.woff2?url';
 import Ghost from '../components/Ghost.astro';
 import site from '../content/site.json';
 
@@ -38,6 +41,12 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <meta name="theme-color" content="#EEE9E1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={syneMonoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sedanUrl} as="font" type="font/woff2" crossorigin />
+    <!-- Chrome/Edge: get the next page fully ready as soon as a link is hovered, so it opens instantly. -->
+    <script type="speculationrules" is:inline>
+      { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+    </script>
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {develop && (
@@ -102,10 +111,12 @@ const year = new Date().getFullYear();
 
 <style is:global>
   /* The landing page "develops" like a scan coming through, once per visit. */
-  .develop .paper-tone { animation: dev-paper 2400ms var(--ease) both; }
-  .develop .ghost { animation: dev-ghost 3200ms var(--ease) 500ms both; }
-  .develop .frame { animation: dev-ink 1800ms var(--ease) 1300ms both; }
-  .develop .crop, .develop .edge-caption { animation: dev-ink 1400ms var(--ease) 1900ms both; }
+  /* fill-mode "backwards": the filters only exist while animating, then drop off
+     entirely, so the finished page carries no full-screen blur. */
+  .develop .paper-tone { animation: dev-paper 2400ms var(--ease) backwards; }
+  .develop .ghost { animation: dev-ghost 3200ms var(--ease-out) 500ms backwards; }
+  .develop .frame { animation: dev-ink 1800ms var(--ease-out) 1300ms backwards; }
+  .develop .crop, .develop .edge-caption { animation: dev-ink 1400ms var(--ease-out) 1900ms backwards; }
   @keyframes dev-paper { from { opacity: 0; } }
   @keyframes dev-ghost { from { opacity: 0; filter: blur(14px) contrast(0.4); } }
   @keyframes dev-ink { from { opacity: 0; filter: blur(7px); } }

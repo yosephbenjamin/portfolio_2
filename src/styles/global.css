@@ -30,8 +30,10 @@
   --edge: clamp(14px, 2vw, 24px);
 
   /* motion */
-  --slow: 900ms;
+  --slow: 900ms;           /* ghost / atmosphere changes */
+  --quick: 420ms;          /* responses to hover and clicks */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -42,7 +44,6 @@ html {
   background: var(--paper);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -129,15 +130,17 @@ em, i, cite { font-style: normal; }
   background-size: 100% 100%, 100% 100%;
   background-repeat: no-repeat;
   opacity: 0.45;
+  transform: translateZ(0); /* own GPU layer: painted once, never on scroll */
 }
 
-/* Fine grain + scan lines, laid over everything (multiply keeps ink dark). */
+/* Fine grain + scan lines, laid over everything. Plain alpha (no blend mode)
+   so the browser never has to re-blend the whole screen while scrolling. */
 .grain {
   position: fixed;
   inset: -2px;
   z-index: 60;
   pointer-events: none;
-  mix-blend-mode: multiply;
+  transform: translateZ(0);
   background:
     repeating-linear-gradient(0deg, rgba(43, 43, 43, 0.018) 0 1px, transparent 1px 3px),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.13 1.5 0 0 0 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -156,24 +159,41 @@ em, i, cite { font-style: normal; }
   user-select: none;
 }
 
+.ghost__plane {
+  position: absolute;
+  inset: 0;
+  will-change: translate;
+}
+
 .g {
   position: absolute;
   color: var(--ink);
   line-height: 0.86;
   white-space: nowrap;
   transform-origin: center;
-  transition:
-    filter var(--slow) var(--ease),
-    opacity var(--slow) var(--ease);
-  will-change: translate;
+  transition: opacity var(--slow) var(--ease-out);
 }
 .g svg { display: block; width: 100%; height: auto; overflow: visible; }
 
+/* Blur lives on an inner element that never changes, so it is painted once and
+   cached; scrolling only slides the plane it sits on. */
+.g__ink { display: block; }
+.g__focus {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--slow) var(--ease-out);
+  will-change: opacity;
+}
+
 /* depth: the further back, the blurrier and fainter */
 /* blur grows with the size of the element (em), so huge type never shows hard edges */
-.g--far  { filter: blur(max(8px, 0.05em));   opacity: 0.075; }
-.g--mid  { filter: blur(max(5.5px, 0.06em)); opacity: 0.1; }
-.g--near { filter: blur(max(4.2px, 0.03em)); opacity: 0.12; }
+.g--far  { opacity: 0.075; }
+.g--mid  { opacity: 0.1; }
+.g--near { opacity: 0.12; }
+.g--far  > .g__ink { filter: blur(max(8px, 0.05em)); }
+.g--mid  > .g__ink { filter: blur(max(5.5px, 0.06em)); }
+.g--near > .g__ink { filter: blur(max(4.2px, 0.03em)); }
 
 /* printed on the back of the sheet */
 .g--mirror   { transform: scaleX(-1); }
@@ -189,12 +209,29 @@ em, i, cite { font-style: normal; }
   font-family: var(--serif);
   line-height: 1.35;
 }
-.g--block.g--mid { filter: blur(6px); }
+.g--block.g--mid > .g__ink { filter: blur(6px); }
 
-/* "brought forward" by hovering its partner in the foreground */
-.g.is-forward {
-  filter: blur(max(1.5px, 0.012em));
-  opacity: 0.24;
+/* "brought forward" by hovering its partner in the foreground:
+   a sharper copy fades in on top. Only opacity changes, which is GPU-cheap. */
+.g > .g__focus { filter: blur(max(1.5px, 0.012em)); }
+.g.is-forward { opacity: 0.24; }
+.g.is-forward > .g__focus { opacity: 1; }
+
+/* Slow parallax. Where the browser supports scroll-driven animations it runs
+   entirely on the GPU thread, perfectly in step with scrolling. --scroll-max
+   is measured by src/scripts/ghost.ts; other browsers get a JS fallback. */
+@supports (animation-timeline: scroll()) {
+  .ghost__plane {
+    animation-name: g-drift;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes g-drift {
+    from { translate: 0 0; }
+    to { translate: 0 calc(var(--depth, 0) * var(--scroll-max, 0px)); }
+  }
 }
 
 /* a sheer, vellum-like veil between the ghost layer and the foreground */
@@ -279,7 +316,7 @@ em, i, cite { font-style: normal; }
   gap: 0.6em;
   padding: 2px 0;
   border-bottom: 1px solid transparent;
-  transition: border-color var(--slow) var(--ease);
+  transition: border-color var(--quick) var(--ease-out);
 }
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { border-bottom-color: var(--ink); }
@@ -326,16 +363,17 @@ em, i, cite { font-style: normal; }
 
 /* Cross-page fade/blur (supported browsers only; others just load the page). */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vt-out 420ms var(--ease) both; }
-::view-transition-new(root) { animation: vt-in 620ms var(--ease) both; }
-@keyframes vt-out { to { opacity: 0; filter: blur(6px); } }
-@keyframes vt-in { from { opacity: 0; filter: blur(6px); } }
+::view-transition-group(root) { animation-duration: 520ms; }
+::view-transition-old(root) { animation: vt-out 260ms var(--ease) both; }
+::view-transition-new(root) { animation: vt-in 520ms var(--ease-out) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; filter: blur(3px); } }
 
 /* Gentle fade-in of page content */
-.reveal { animation: reveal 1100ms var(--ease) both; }
-.reveal--2 { animation-delay: 120ms; }
-.reveal--3 { animation-delay: 240ms; }
-@keyframes reveal { from { opacity: 0; filter: blur(5px); } }
+.reveal { animation: reveal 800ms var(--ease-out) backwards; }
+.reveal--2 { animation-delay: 80ms; }
+.reveal--3 { animation-delay: 160ms; }
+@keyframes reveal { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
 
 /* ---------- small screens ---------- */
 
@@ -347,7 +385,7 @@ em, i, cite { font-style: normal; }
   .edge-caption--right { display: none; }
   .edge-caption--left { font-size: 8.5px; left: calc(var(--edge) + 4px); }
   .g--desktop { display: none; }
-  .g--far  { filter: blur(max(6px, 0.045em)); }
+  .g--far > .g__ink { filter: blur(max(6px, 0.045em)); }
   .page-head__fig, .page-head__title, .page-head__count { grid-column: 1 / -1; justify-self: start; }
   .page-head__title { margin: 10px 0 6px; }
   .page-head { margin-top: 56px; margin-bottom: 36px; }
@@ -363,5 +401,5 @@ em, i, cite { font-style: normal; }
     transition-duration: 1ms !important;
   }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .g { translate: none !important; }
+  .ghost__plane { animation: none !important; translate: none !important; }
 }
