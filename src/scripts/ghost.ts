@@ -40,15 +40,38 @@ function initParallax() {
 }
 
 function initBringForward() {
+  const all: HTMLElement[] = [];
   document.querySelectorAll<HTMLElement>('[data-ghost]').forEach((el) => {
     const target = document.querySelector<HTMLElement>(`[data-ghost-key="${el.dataset.ghost}"]`);
     if (!target) return;
+    all.push(target);
     const on = () => target.classList.add('is-forward');
     const off = () => target.classList.remove('is-forward');
-    el.addEventListener('pointerenter', on);
-    el.addEventListener('pointerleave', off);
-    el.addEventListener('focus', on);
+    let touch = false;
+
+    // mouse: hover brings it forward
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+    el.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+    // keyboard: focus brings it forward
+    el.addEventListener('focus', () => { if (!touch) on(); });
     el.addEventListener('blur', off);
+
+    // touch screens have no hover, so a tap shows the word for a moment,
+    // then follows the link
+    el.addEventListener('click', (e) => {
+      const href = (el as HTMLAnchorElement).href;
+      if (!touch || !href || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      target.classList.add('is-tapped');
+      on();
+      window.setTimeout(() => { window.location.href = href; }, reduce.matches ? 300 : 520);
+    });
+  });
+
+  // coming back with the browser's back button: start clean
+  window.addEventListener('pageshow', () => {
+    for (const t of all) t.classList.remove('is-forward', 'is-tapped');
   });
 }
 
