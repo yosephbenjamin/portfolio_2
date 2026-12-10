@@ -1,0 +1,117 @@
+---
+import '@fontsource/syne-mono/400.css';
+import '@fontsource/sedan/400.css';
+import '@fontsource/redaction-70/400.css';
+import '@fontsource/redaction-100/400.css';
+import '../styles/global.css';
+import Ghost from '../components/Ghost.astro';
+import site from '../content/site.json';
+
+interface Props {
+  /** browser tab title; site name is added automatically */
+  title?: string;
+  /** which section is active: projects | cv | writing | connect */
+  section?: string;
+  ghost: { page: any; word?: string; lines?: string[] };
+  /** the slow "scan develops" intro, used on the landing page */
+  develop?: boolean;
+  description?: string;
+  /** hide the top bar (the landing page has its own index) */
+  bare?: boolean;
+}
+
+const { title, section, ghost, develop = false, description = site.description, bare = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
+const current = site.sections.find((s) => s.id === section);
+const sheetNo = current ? Number(current.number) + 1 : 1;
+const sheetTotal = site.sections.length + 1;
+const pad = (n: number) => String(n).padStart(2, '0');
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#EEE9E1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {develop && (
+      <script is:inline>
+        try {
+          if (sessionStorage.getItem('developed')) document.documentElement.classList.add('no-develop');
+          else sessionStorage.setItem('developed', '1');
+        } catch (e) {}
+      </script>
+    )}
+  </head>
+  <body class:list={[develop && 'develop']}>
+    <div class="paper-tone" aria-hidden="true"></div>
+    <Ghost {...ghost} />
+    <div class="vellum" aria-hidden="true"></div>
+
+    <div class="crop crop--tl" aria-hidden="true"></div>
+    <div class="crop crop--tr" aria-hidden="true"></div>
+    <div class="crop crop--bl" aria-hidden="true"></div>
+    <div class="crop crop--br" aria-hidden="true"></div>
+    <div class="edge-caption edge-caption--left" aria-hidden="true">{site.name} — {site.role}</div>
+    <div class="edge-caption edge-caption--right" aria-hidden="true">
+      Sheet {pad(sheetNo)} / {pad(sheetTotal)}{current ? ` — ${current.label}` : ''}
+    </div>
+
+    <div class="frame">
+      {!bare && <header class="masthead">
+        <a class="masthead__id label" href="/" aria-label={`${site.name}, home`}>
+          <span>{site.name}</span>
+          <span class="label--soft">{site.role}</span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="masthead__nav label">
+            {site.sections.map((s) => (
+              <li>
+                <a href={s.href} aria-current={s.id === section ? 'page' : undefined} data-ghost={s.id}>
+                  <span class="num">[{s.number}]</span>{s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>}
+
+      <main class="sheet" id="main">
+        <slot />
+      </main>
+
+      <footer class="colophon label label--soft">
+        <span>© {year} {site.name}</span>
+        <span>Sheet {pad(sheetNo)} / {pad(sheetTotal)}</span>
+      </footer>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <script>
+      import '../scripts/ghost.ts';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* The landing page "develops" like a scan coming through, once per visit. */
+  .develop .paper-tone { animation: dev-paper 2400ms var(--ease) both; }
+  .develop .ghost { animation: dev-ghost 3200ms var(--ease) 500ms both; }
+  .develop .frame { animation: dev-ink 1800ms var(--ease) 1300ms both; }
+  .develop .crop, .develop .edge-caption { animation: dev-ink 1400ms var(--ease) 1900ms both; }
+  @keyframes dev-paper { from { opacity: 0; } }
+  @keyframes dev-ghost { from { opacity: 0; filter: blur(14px) contrast(0.4); } }
+  @keyframes dev-ink { from { opacity: 0; filter: blur(7px); } }
+  .no-develop .develop .paper-tone,
+  .no-develop .develop .ghost,
+  .no-develop .develop .frame,
+  .no-develop .develop .crop,
+  .no-develop .develop .edge-caption { animation: none; }
+</style>

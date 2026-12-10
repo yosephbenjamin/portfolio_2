@@ -1,0 +1,27 @@
+{
+  "_help": "Site-wide text. Edit the values (the text after the colon, in quotes). Keep the quotes and commas.",
+  "name": "Yoseph Benjamin",
+  "role": "elec/quantum student",
+  "pageTitle": "Yoseph Benjamin",
+  "description": "Yoseph Benjamin, elec/quantum student.",
+  "sections": [
+    { "id": "projects", "number": "01", "label": "Projects", "href": "/projects/" },
+    { "id": "cv", "number": "02", "label": "CV", "href": "/cv/" },
+    { "id": "writing", "number": "03", "label": "Writing", "href": "/writing/" },
+    { "id": "connect", "number": "04", "label": "Connect", "href": "/connect/" }
+  ],
+  "ghost": {
+    "_help": "The faint, blurred text behind every page. Add, remove or change lines freely.",
+    "phrases": [
+      "intention is the new attention"
+    ],
+    "symbols": [
+      "|ψ⟩",
+      "ħ",
+      "iħ ∂ψ/∂t = Ĥψ",
+      "⟨ψ|φ⟩",
+      "H ⊗ H",
+      "|0⟩ + |1⟩"
+    ]
+  }
+}

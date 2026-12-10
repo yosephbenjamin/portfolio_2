@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../content/site.json';
+import connect from '../content/connect.json';
+
+const section = site.sections.find((s) => s.id === 'connect')!;
+const pad = (n: number) => String(n).padStart(2, '0');
+const pretty = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<Base title={section.label} section="connect" ghost={{ page: 'connect', word: section.label }}>
+  <header class="page-head grid reveal">
+    <p class="page-head__fig label label--soft">[{section.number}] — Correspondence</p>
+    <h1 class="page-head__title">{section.label}</h1>
+    <p class="page-head__count label label--soft">{pad(connect.links.length)} links</p>
+  </header>
+
+  <ul class="links reveal reveal--2">
+    {connect.links.map((l, i) => (
+      <li>
+        <a class="link grid" href={l.url} target="_blank" rel="noopener me">
+          <span class="link__no circle label">{pad(i + 1)}</span>
+          <span class="link__label label">{l.label}</span>
+          <span class="link__url serif">{pretty(l.url)}</span>
+          <span class="link__note label label--soft">Opens in a new tab</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .links li { border-bottom: 1px solid var(--rule-faint); }
+  .link { align-items: center; padding: 26px 0; text-decoration: none; row-gap: 8px; }
+  .link__no { grid-column: 1 / span 1; justify-self: start; }
+  .link__label { grid-column: 3 / span 2; font-size: 14px; }
+  .link__url {
+    grid-column: 5 / span 5;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+    transition: color var(--slow) var(--ease);
+  }
+  .link__note { grid-column: 10 / -1; justify-self: end; opacity: 0; transition: opacity var(--slow) var(--ease); }
+  .link:hover .link__url, .link:focus-visible .link__url { color: var(--ink); }
+  .link:hover .link__note, .link:focus-visible .link__note { opacity: 1; }
+
+  @media (max-width: 760px) {
+    .link { grid-template-columns: auto 1fr; column-gap: 18px; }
+    .link__no { grid-column: 1; grid-row: 1 / span 2; }
+    .link__label, .link__url { grid-column: 2; }
+    .link__note { display: none; }
+    .link__url { font-size: 17px; }
+  }
+</style>

@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Global look: paper, ink, type, ghost layer.
+   Most things you might want to tweak live in the :root variables below.
+   ========================================================================== */
+
+:root {
+  /* paper and ink */
+  --paper: #EEE9E1;
+  --paper-deep: #E6E0D6;
+  --ink: #2B2B2B;          /* main graphite ink, 11.7:1 on paper */
+  --ink-serif: #575757;    /* reading text colour, 6.0:1 on paper, 4.6:1 on its darkest patches */
+  --ink-soft: #525252;     /* small labels, 6.5:1 on paper, 4.9:1 on its darkest patches */
+  --rule: rgba(43, 43, 43, 0.55);
+  --rule-faint: rgba(43, 43, 43, 0.22);
+
+  /* type */
+  --mono: 'Syne Mono', ui-monospace, 'Courier New', monospace;
+  --serif: 'Sedan', 'Iowan Old Style', Georgia, serif;
+  --ghost-a: 'Redaction 100', 'Sedan', serif;
+  --ghost-b: 'Redaction 70', 'Sedan', serif;
+  /* Sedan only comes in one weight; a hairline of paper colour around each
+     letter shaves the strokes down. Raise to thin more, 0 to switch off. */
+  --serif-thin: 0.019em;
+
+  --label-size: 11px;
+  --label-track: 0.24em;
+
+  /* layout */
+  --gutter: clamp(20px, 4vw, 56px);
+  --edge: clamp(14px, 2vw, 24px);
+
+  /* motion */
+  --slow: 900ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: hidden;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--paper);
+}
+
+::selection { background: var(--ink); color: var(--paper); -webkit-text-stroke-color: transparent; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- type helpers ---------- */
+
+.label {
+  font-family: var(--mono);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.label--soft { color: var(--ink-soft); }
+
+.serif {
+  font-family: var(--serif);
+  color: var(--ink-serif);
+  -webkit-text-stroke: var(--serif-thin) var(--paper);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.004em;
+}
+
+/* No italics anywhere, even from Markdown *emphasis*. */
+em, i, cite { font-style: normal; }
+
+.circle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.6em;
+  height: 2.6em;
+  padding: 0 0.5em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.hairline {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+/* ---------- paper surface ---------- */
+
+/* Uneven paper tone: big, soft blotches like a scanned sheet. */
+.paper-tone {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(120, 104, 80, 0.10) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900' preserveAspectRatio='none'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.40 0 0 0 0 0.32 0 0 0 0.9 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.45;
+}
+
+/* Fine grain + scan lines, laid over everything (multiply keeps ink dark). */
+.grain {
+  position: fixed;
+  inset: -2px;
+  z-index: 60;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    repeating-linear-gradient(0deg, rgba(43, 43, 43, 0.018) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.13 1.5 0 0 0 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, 220px 220px;
+  opacity: 0.42;
+}
+
+/* ---------- ghost layer ---------- */
+
+.ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.g {
+  position: absolute;
+  color: var(--ink);
+  line-height: 0.86;
+  white-space: nowrap;
+  transform-origin: center;
+  transition:
+    filter var(--slow) var(--ease),
+    opacity var(--slow) var(--ease);
+  will-change: translate;
+}
+.g svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* depth: the further back, the blurrier and fainter */
+/* blur grows with the size of the element (em), so huge type never shows hard edges */
+.g--far  { filter: blur(max(8px, 0.05em));   opacity: 0.075; }
+.g--mid  { filter: blur(max(5.5px, 0.06em)); opacity: 0.1; }
+.g--near { filter: blur(max(4.2px, 0.03em)); opacity: 0.12; }
+
+/* printed on the back of the sheet */
+.g--mirror   { transform: scaleX(-1); }
+.g--rot      { transform: rotate(90deg); }
+.g--rot-m    { transform: rotate(-90deg) scaleX(-1); }
+.g--flip     { transform: scaleY(-1); }
+
+.g--a { font-family: var(--ghost-a); }
+.g--b { font-family: var(--ghost-b); }
+.g--serif { font-family: var(--serif); }
+.g--block {
+  white-space: normal;
+  font-family: var(--serif);
+  line-height: 1.35;
+}
+.g--block.g--mid { filter: blur(6px); }
+
+/* "brought forward" by hovering its partner in the foreground */
+.g.is-forward {
+  filter: blur(max(1.5px, 0.012em));
+  opacity: 0.24;
+}
+
+/* a sheer, vellum-like veil between the ghost layer and the foreground */
+.vellum {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(238, 233, 225, 0.18), rgba(238, 233, 225, 0.32));
+}
+
+/* ---------- print furniture: crop marks + edge captions ---------- */
+
+.crop {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  z-index: 40;
+  pointer-events: none;
+}
+.crop::before,
+.crop::after {
+  content: '';
+  position: absolute;
+  background: var(--ink);
+  opacity: 0.7;
+}
+.crop::before { width: 18px; height: 1px; top: 0; left: 0; }
+.crop::after  { width: 1px; height: 18px; top: 0; left: 0; }
+.crop--tl { top: var(--edge); left: var(--edge); }
+.crop--tr { top: var(--edge); right: var(--edge); transform: scaleX(-1); }
+.crop--bl { bottom: var(--edge); left: var(--edge); transform: scaleY(-1); }
+.crop--br { bottom: var(--edge); right: var(--edge); transform: scale(-1, -1); }
+
+.edge-caption {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.edge-caption--left  { left: calc(var(--edge) + 7px); transform: translate(-50%, -50%) rotate(-90deg); }
+.edge-caption--right { right: calc(var(--edge) + 7px); transform: translate(50%, -50%) rotate(90deg); }
+
+/* ---------- page frame ---------- */
+
+.frame {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--edge) + 34px) calc(var(--edge) + 40px) calc(var(--edge) + 28px);
+}
+
+.masthead {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.masthead__id { grid-column: 1 / span 4; text-decoration: none; display: block; }
+.masthead > nav { grid-column: 6 / -1; }
+.masthead__id span { display: block; }
+.masthead__nav {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.masthead__nav a {
+  text-decoration: none;
+  display: inline-flex;
+  gap: 0.6em;
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--slow) var(--ease);
+}
+.masthead__nav a:hover,
+.masthead__nav a[aria-current='page'] { border-bottom-color: var(--ink); }
+.masthead__nav .num { color: var(--ink-soft); }
+
+.sheet { flex: 1; position: relative; }
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 96px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-faint);
+}
+
+/* 12-column asymmetric grid used inside pages */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* page heading block, catalogue style */
+.page-head {
+  margin-top: clamp(64px, 14vh, 150px);
+  margin-bottom: clamp(48px, 9vh, 96px);
+  align-items: end;
+}
+.page-head__fig { grid-column: 1 / span 3; }
+.page-head__title {
+  grid-column: 4 / span 6;
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: clamp(22px, 2.6vw, 34px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.page-head__count { grid-column: 11 / -1; justify-self: end; }
+
+/* ---------- motion ---------- */
+
+/* Cross-page fade/blur (supported browsers only; others just load the page). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 420ms var(--ease) both; }
+::view-transition-new(root) { animation: vt-in 620ms var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; filter: blur(6px); } }
+@keyframes vt-in { from { opacity: 0; filter: blur(6px); } }
+
+/* Gentle fade-in of page content */
+.reveal { animation: reveal 1100ms var(--ease) both; }
+.reveal--2 { animation-delay: 120ms; }
+.reveal--3 { animation-delay: 240ms; }
+@keyframes reveal { from { opacity: 0; filter: blur(5px); } }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  :root { --label-size: 10.5px; --label-track: 0.2em; }
+  .frame { padding: calc(var(--edge) + 26px) calc(var(--edge) + 18px) calc(var(--edge) + 22px); }
+  .masthead { display: block; }
+  .masthead__nav { justify-content: flex-start; margin-top: 20px; gap: 6px 18px; }
+  .edge-caption--right { display: none; }
+  .edge-caption--left { font-size: 8.5px; left: calc(var(--edge) + 4px); }
+  .g--desktop { display: none; }
+  .g--far  { filter: blur(max(6px, 0.045em)); }
+  .page-head__fig, .page-head__title, .page-head__count { grid-column: 1 / -1; justify-self: start; }
+  .page-head__title { margin: 10px 0 6px; }
+  .page-head { margin-top: 56px; margin-bottom: 36px; }
+  .colophon { margin-top: 72px; }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .g { translate: none !important; }
+}
