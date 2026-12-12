@@ -44,7 +44,7 @@
     },
     {
       "title": "Skills",
-      "list": ["Python", "R", "Financial modelling", "Public speaking", "Copilot", "Office", "Azure"]
+      "list": ["Python", "Eval-based loops", "MCP servers", "LLM APIs", "AI agents", "Tool use", "RAG", "Prompt engineering"]
     }
   ]
 }
