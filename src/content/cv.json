@@ -44,7 +44,7 @@
     },
     {
       "title": "Skills",
-      "list": ["Eval-based loops", "MCP servers", "LLM APIs", "AI agents", "Tool use", "RAG", "Prompt engineering"]
+      "list": ["Python", "Eval-based loops", "MCP servers", "LLM APIs", "AI agents", "Tool use", "RAG", "Prompt engineering"]
     }
   ]
 }
