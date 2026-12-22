@@ -1,6 +1,6 @@
 # Yoseph Benjamin: portfolio
 
-A plain, quiet site: a barely-warm white page, black Times New Roman text, and the name set
+A plain, quiet site: a barely-warm white page, black IM Fell English text (all one size), and the name set
 in Syne Mono.
 
 Built with [Astro](https://astro.build). All the text lives in plain content files, so you
@@ -148,7 +148,5 @@ public/           ← files served as-is (favicon)
 
 ## Credits
 
-Syne Mono (The Syne Project Authors / Bonjour Monde) is free under the SIL Open Font License
-and served from this site, with no third-party font requests. Times New Roman is not bundled:
-it comes with Windows and macOS, and other systems fall back to a look-alike (Liberation Serif
-or Tinos, which share its letter widths).
+Syne Mono (The Syne Project Authors / Bonjour Monde) and IM Fell English (Igino Marini; licence held by Google) are
+free under the SIL Open Font License and served from this site, with no third-party font requests.

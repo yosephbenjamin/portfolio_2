@@ -32,23 +32,21 @@ const section = site.sections.find((s) => s.id === 'writing')!;
 <style>
   .article__head { margin: clamp(72px, 16vh, 160px) 0 36px; }
   .article__head p { margin: 8px 0 0; }
-  .article__title { margin: 0; font-size: 26px; font-weight: 400; line-height: 1.25; color: var(--ink); }
+  .article__title { margin: 0; font-size: var(--size); font-weight: 400; line-height: 1.25; color: var(--ink); }
 
-  .article__body { font-size: 18px; line-height: 1.6; }
+  .article__body { font-size: var(--size); line-height: 1.6; }
   .article__body :global(p) { margin: 0 0 1.1em; }
   .article__body :global(h2),
   .article__body :global(h3) {
     font-weight: 400;
-    font-size: 11px;
-    letter-spacing: var(--label-track);
-    text-transform: uppercase;
+    font-size: var(--size);
     color: var(--ink);
     margin: 2.4em 0 1em;
   }
   .article__body :global(a) { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .article__body :global(blockquote) { margin: 1.4em 0; padding-left: 1em; border-left: 1px solid var(--ink); }
   .article__body :global(hr) { border: 0; margin: 2em 0; }
-  .article__body :global(code) { font-family: ui-monospace, 'Courier New', monospace; font-size: 0.85em; }
+  .article__body :global(code) { font-family: ui-monospace, 'Courier New', monospace; font-size: var(--size); }
   .article__body :global(img) { max-width: 100%; height: auto; }
   .article__body :global(ul), .article__body :global(ol) { padding-left: 1.2em; }
 

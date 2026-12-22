@@ -47,11 +47,11 @@ const sections = cv.sections as Section[];
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 20px;
   }
-  .cv__what { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ink); }
+  .cv__what { margin: 0; font-size: var(--size); line-height: 1.4; color: var(--ink); }
   .cv__where { color: var(--ink); }
   .cv__when { margin: 3px 0 0; text-align: right; white-space: nowrap; }
-  .cv__detail { grid-column: 1; margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
-  .cv__list { margin: 0; font-size: 17px; }
+  .cv__detail { grid-column: 1; margin: 2px 0 0; font-size: var(--size); line-height: 1.45; color: var(--ink); }
+  .cv__list { margin: 0; font-size: var(--size); }
 
   @media (max-width: 760px) {
     .cv__entry { grid-template-columns: 1fr; }

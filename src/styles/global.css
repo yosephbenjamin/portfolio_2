@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Global look: a barely-warm white page, black Times New Roman text, and
+   Global look: a barely-warm white page, black IM Fell English text, and
    Syne Mono for the name only.
    Most things you might want to tweak live in the :root variables below.
    ========================================================================== */
@@ -10,11 +10,11 @@
   --ink: #000000;          /* all text */
 
   /* type */
-  --serif: 'Times New Roman', Times, 'Liberation Serif', Tinos, serif;
+  --serif: 'IM Fell English', 'Times New Roman', Times, serif;
   --name: 'Syne Mono', ui-monospace, 'Courier New', monospace;
 
-  --label-size: 11px;
-  --label-track: 0.18em;
+  /* one text size for everything on the site */
+  --size: 16px;
 }
 
 *,
@@ -32,7 +32,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: var(--size);
   line-height: 1.5;
   background: var(--paper);
 }
@@ -48,18 +48,16 @@ a { color: inherit; }
 
 /* ---------- type helpers ---------- */
 
-/* small uppercase lines: navigation, dates, section names */
+/* navigation, dates, section names: same size and case as everything else */
 .label {
-  font-size: var(--label-size);
-  letter-spacing: var(--label-track);
-  text-transform: uppercase;
+  font-size: var(--size);
   line-height: 1.5;
   font-weight: 400;
 }
 .label--soft { color: var(--ink); }
 
 /* "Yoseph Benjamin": the one place Syne Mono is used */
-.name { font-family: var(--name); }
+.name { font-family: var(--name); text-transform: uppercase; letter-spacing: 0.2em; }
 
 /* no italics anywhere */
 em, i, cite { font-style: normal; }
@@ -111,9 +109,7 @@ em, i, cite { font-style: normal; }
 .page-head__title {
   margin: 0;
   font-weight: 400;
-  font-size: 13px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  font-size: var(--size);
   line-height: 1.4;
 }
 
