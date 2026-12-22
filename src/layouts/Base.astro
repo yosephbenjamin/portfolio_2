@@ -1,9 +1,7 @@
 ---
-import '@fontsource/syne-mono/400.css';
 import '@fontsource/im-fell-english/400.css';
 import '../styles/global.css';
-// Both fonts are preloaded so text appears in its final shape at once (no jump).
-import syneMonoUrl from '@fontsource/syne-mono/files/syne-mono-latin-400-normal.woff2?url';
+// IM Fell English is preloaded so text appears in its final shape at once (no jump).
 import fellUrl from '@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2?url';
 import site from '../content/site.json';
 
@@ -31,7 +29,6 @@ const desc = description;
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#FFFDF9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={syneMonoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fellUrl} as="font" type="font/woff2" crossorigin />
     <!-- Chrome/Edge: get the next page ready as soon as a link is hovered, so it opens instantly. -->
     <script type="speculationrules" is:inline>
@@ -59,12 +56,6 @@ const desc = description;
       <main class="sheet" id="main">
         <slot />
       </main>
-
-      {!bare && (
-        <footer class="footer">
-          <a class="footer__name name" href="/">{site.name}</a>
-        </footer>
-      )}
     </div>
   </body>
 </html>

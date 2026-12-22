@@ -1,7 +1,6 @@
 # Yoseph Benjamin: portfolio
 
-A plain, quiet site: a barely-warm white page, black IM Fell English text (all one size), and the name set
-in Syne Mono.
+A plain, quiet site: a barely-warm white page and black IM Fell English text, all one size.
 
 Built with [Astro](https://astro.build). All the text lives in plain content files, so you
 can change copy without touching any layout code.
@@ -148,5 +147,4 @@ public/           ← files served as-is (favicon)
 
 ## Credits
 
-Syne Mono (The Syne Project Authors / Bonjour Monde) and IM Fell English (Igino Marini; licence held by Google) are
-free under the SIL Open Font License and served from this site, with no third-party font requests.
+IM Fell English (Igino Marini; licence held by Google) is free under the SIL Open Font License and served from this site, with no third-party font requests.
