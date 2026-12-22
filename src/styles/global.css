@@ -8,6 +8,8 @@
   /* page and ink */
   --paper: #FFFDF9;        /* white with the faintest night-light warmth */
   --ink: #000000;          /* all text */
+  --brown: #4A2A14;        /* landing page intro, 13.9:1 on the page */
+  --green: #1E3D2A;        /* landing page "Now", 11.7:1 on the page */
 
   /* type */
   --serif: 'IM Fell English', 'Times New Roman', Times, serif;

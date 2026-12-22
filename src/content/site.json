@@ -9,5 +9,14 @@
     { "id": "writing", "number": "03", "label": "Writing", "href": "/writing/" },
     { "id": "connect", "number": "04", "label": "Connect", "href": "/connect/" }
   ],
-  "comingSoon": "Coming soon"
+  "comingSoon": "Coming soon",
+  "intro": {
+    "_help": "The two short blocks on the landing page: 'intro' above the links, 'now' below them. The first line of each is bold.",
+    "title": "Yoseph Benjamin",
+    "text": "I'm an engineering student at Aalto who likes building things."
+  },
+  "now": {
+    "title": "Now",
+    "text": "I'm a partnership manager for Slush 2027, and I'm teaching a simulated robot to do CPR."
+  }
 }
