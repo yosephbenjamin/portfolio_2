@@ -20,6 +20,7 @@
 *::after { box-sizing: border-box; }
 
 html {
+  overflow-x: clip; /* the full-width top blur must not add sideways scroll */
   background: var(--paper);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
@@ -87,7 +88,6 @@ em, i, cite { font-style: normal; }
   list-style: none;
 }
 .masthead__nav a {
-  position: relative;
   display: block;
   pointer-events: auto;
   text-decoration: none;
@@ -95,20 +95,35 @@ em, i, cite { font-style: normal; }
   padding: 2px 0;
   text-underline-offset: 3px;
 }
-/* The soft focus. It's tinted with the page colour and fades to nothing, so on
+/* Liquid top: the whole top of the screen softens whatever scrolls up into it.
+   Two layers, a light blur that reaches lower and a stronger one higher up, so
+   it thickens gradually and has no edge. Tinted with the page colour, so on
    empty page it is invisible. */
-.masthead__nav a::before {
+.masthead::before,
+.masthead::after {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -14px -22px;
+  top: -60px;
+  left: 50%;
+  width: 100vw;
   pointer-events: none;
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  -webkit-backdrop-filter: blur(6px) saturate(180%);
-  backdrop-filter: blur(6px) saturate(180%);
-  -webkit-mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.6) 72%, transparent);
-  mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.6) 72%, transparent);
-  transform: translateZ(0); /* own GPU layer, so scrolling stays smooth */
+  transform: translate3d(-50%, 0, 0); /* own GPU layer, so scrolling stays smooth */
+}
+.masthead::before {
+  bottom: -44px;
+  -webkit-backdrop-filter: blur(3px) saturate(180%);
+  backdrop-filter: blur(3px) saturate(180%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+}
+.masthead::after {
+  bottom: -26px;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), rgba(0, 0, 0, 0.5) calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), rgba(0, 0, 0, 0.5) calc(100% - 18px), transparent);
 }
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { text-decoration: underline; }
