@@ -1,39 +1,23 @@
 /* ==========================================================================
-   Global look: paper, ink, type, ghost layer.
+   Global look: warm off-white page, Times New Roman text, and Syne Mono on
+   the few words marked as important (*like this* in the content files).
    Most things you might want to tweak live in the :root variables below.
    ========================================================================== */
 
 :root {
-  /* paper and ink */
-  --paper: #EEE9E1;
-  --paper-deep: #E6E0D6;
-  --ink: #2B2B2B;          /* main graphite ink, 11.7:1 on paper */
-  --ink-serif: #575757;    /* reading text colour, 6.0:1 on paper, 4.6:1 on its darkest patches */
-  --ink-soft: #525252;     /* small labels, 6.5:1 on paper, 4.9:1 on its darkest patches */
-  --rule: rgba(43, 43, 43, 0.55);
-  --rule-faint: rgba(43, 43, 43, 0.22);
+  /* page and ink */
+  --paper: #FCF6EC;        /* white, as if seen with night light on */
+  --ink: #1F1F1F;          /* main text, 15.4:1 on the page */
+  --ink-soft: #545454;     /* secondary text and labels, 7.1:1 on the page */
 
   /* type */
-  --mono: 'Syne Mono', ui-monospace, 'Courier New', monospace;
-  --serif: 'Sedan', 'Iowan Old Style', Georgia, serif;
-  --ghost-a: 'Redaction 100', 'Sedan', serif;
-  --ghost-b: 'Redaction 70', 'Sedan', serif;
-  /* Sedan only comes in one weight; a hairline of paper colour around each
-     letter shaves the strokes down. Raise to thin more, 0 to switch off. */
-  --serif-thin: 0.019em;
+  --serif: 'Times New Roman', Times, 'Liberation Serif', Tinos, serif;
+  --key: 'Syne Mono', ui-monospace, 'Courier New', monospace;
+  /* size of marked words relative to the text around them */
+  --key-scale: 1em;
 
-  --label-size: 10px;
-  --label-track: 0.22em;
-
-  /* layout */
-  --gutter: clamp(20px, 4vw, 56px);
-  --edge: clamp(14px, 2vw, 24px);
-
-  /* motion */
-  --slow: 900ms;           /* ghost / atmosphere changes */
-  --quick: 420ms;          /* responses to hover and clicks */
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --label-size: 11px;
+  --label-track: 0.18em;
 }
 
 *,
@@ -50,15 +34,13 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  position: relative;
-  overflow-x: hidden;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.6;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.5;
   background: var(--paper);
 }
 
-::selection { background: var(--ink); color: var(--paper); -webkit-text-stroke-color: transparent; }
+::selection { background: var(--ink); color: var(--paper); }
 
 a { color: inherit; }
 
@@ -67,17 +49,10 @@ a { color: inherit; }
   outline-offset: 4px;
 }
 
-.visually-hidden {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  overflow: hidden; clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* ---------- type helpers ---------- */
 
+/* small uppercase lines: navigation, dates, section names */
 .label {
-  font-family: var(--mono);
   font-size: var(--label-size);
   letter-spacing: var(--label-track);
   text-transform: uppercase;
@@ -86,153 +61,21 @@ a { color: inherit; }
 }
 .label--soft { color: var(--ink-soft); }
 
-.serif {
-  font-family: var(--serif);
-  color: var(--ink-serif);
-  -webkit-text-stroke: var(--serif-thin) var(--paper);
-  font-weight: 400;
+/* An important word, marked *like this* in the content (and *emphasis* in Markdown). */
+.key,
+em {
+  font-family: var(--key);
+  font-size: var(--key-scale);
   font-style: normal;
-  letter-spacing: 0.004em;
+  letter-spacing: 0;
+  text-transform: none;
 }
-
-/* No italics anywhere, even from Markdown *emphasis*. */
-em, i, cite { font-style: normal; }
-
-/* ---------- paper surface ---------- */
-
-/* Uneven paper tone: big, soft blotches like a scanned sheet. */
-.paper-tone {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(120, 104, 80, 0.10) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900' preserveAspectRatio='none'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.40 0 0 0 0 0.32 0 0 0 0.9 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  opacity: 0.45;
-  transform: translateZ(0); /* own GPU layer: painted once, never on scroll */
-}
-
-/* Fine grain + scan lines, laid over everything. Plain alpha (no blend mode)
-   so the browser never has to re-blend the whole screen while scrolling. */
-.grain {
-  position: fixed;
-  inset: -2px;
-  z-index: 60;
-  pointer-events: none;
-  transform: translateZ(0);
-  background:
-    repeating-linear-gradient(0deg, rgba(43, 43, 43, 0.018) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.13 1.5 0 0 0 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: auto, 220px 220px;
-  opacity: 0.42;
-}
-
-/* ---------- ghost layer ---------- */
-
-.ghost {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.ghost__plane {
-  position: absolute;
-  inset: 0;
-  will-change: translate;
-}
-
-.g {
-  position: absolute;
-  color: var(--ink);
-  line-height: 0.86;
-  white-space: nowrap;
-  transform-origin: center;
-  transition: opacity var(--slow) var(--ease-out);
-}
-.g svg { display: block; width: 100%; height: auto; overflow: visible; }
-
-/* Blur lives on an inner element that never changes, so it is painted once and
-   cached; scrolling only slides the plane it sits on. */
-.g__ink { display: block; }
-.g__focus {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity var(--slow) var(--ease-out);
-  will-change: opacity;
-}
-
-/* depth: the further back, the blurrier and fainter */
-/* blur grows with the size of the element (em), so huge type never shows hard edges */
-.g--far  { opacity: 0.075; }
-.g--mid  { opacity: 0.1; }
-.g--near { opacity: 0.12; }
-.g--far  > .g__ink { filter: blur(max(8px, 0.05em)); }
-.g--mid  > .g__ink { filter: blur(max(5.5px, 0.06em)); }
-.g--near > .g__ink { filter: blur(max(4.2px, 0.03em)); }
-
-/* printed on the back of the sheet */
-.g--mirror   { transform: scaleX(-1); }
-.g--rot      { transform: rotate(90deg); }
-.g--rot-m    { transform: rotate(-90deg) scaleX(-1); }
-.g--flip     { transform: scaleY(-1); }
-
-.g--a { font-family: var(--ghost-a); }
-.g--b { font-family: var(--ghost-b); }
-/* symbols: Sedan first, then math fonts for Greek letters and subscripts */
-.g--serif { font-family: 'Sedan', 'Cambria Math', 'STIX Two Math', 'Cambria', 'Times New Roman', serif; }
-.g--block {
-  white-space: normal;
-  font-family: var(--serif);
-  line-height: 1.35;
-}
-.g--block.g--mid > .g__ink { filter: blur(6px); }
-
-/* "brought forward" by hovering its partner in the foreground:
-   a sharper copy fades in on top. Only opacity changes, which is GPU-cheap. */
-.g > .g__focus { filter: blur(max(1.5px, 0.012em)); }
-.g.is-forward { opacity: 0.24; }
-.g.is-forward > .g__focus { opacity: 1; }
-/* on a tap it has to show before the next page loads, so it fades in faster */
-.g.is-tapped, .g.is-tapped > .g__focus { transition-duration: var(--quick); }
-
-/* Slow parallax. Where the browser supports scroll-driven animations it runs
-   entirely on the GPU thread, perfectly in step with scrolling. --scroll-max
-   is measured by src/scripts/ghost.ts; other browsers get a JS fallback. */
-@supports (animation-timeline: scroll()) {
-  .ghost__plane {
-    animation-name: g-drift;
-    animation-duration: auto;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll(root block);
-  }
-  @keyframes g-drift {
-    from { translate: 0 0; }
-    to { translate: 0 calc(var(--depth, 0) * var(--scroll-max, 0px)); }
-  }
-}
-
-/* a sheer, vellum-like veil between the ghost layer and the foreground */
-.vellum {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(238, 233, 225, 0.18), rgba(238, 233, 225, 0.32));
-}
+/* no italics anywhere */
+i, cite { font-style: normal; }
 
 /* ---------- page frame ---------- */
 
 .frame {
-  position: relative;
-  z-index: 3;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -259,7 +102,6 @@ em, i, cite { font-style: normal; }
   text-decoration: none;
   color: var(--ink-soft);
   padding: 2px 0;
-  transition: color var(--quick) var(--ease-out);
 }
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { color: var(--ink); }
@@ -267,7 +109,6 @@ em, i, cite { font-style: normal; }
 /* Content sits in one narrow column, set off-centre to the right of the left edge. */
 .sheet {
   flex: 1;
-  position: relative;
   width: min(100%, 560px);
   margin-left: clamp(0px, 24vw, 400px);
 }
@@ -277,31 +118,12 @@ em, i, cite { font-style: normal; }
 }
 .page-head__title {
   margin: 0;
-  font-family: var(--mono);
   font-weight: 400;
-  font-size: 12px;
-  letter-spacing: 0.32em;
+  font-size: 13px;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   line-height: 1.4;
 }
-
-.soon { margin: 0; color: var(--ink-soft); }
-
-/* ---------- motion ---------- */
-
-/* Cross-page fade/blur (supported browsers only; others just load the page). */
-@view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: 520ms; }
-::view-transition-old(root) { animation: vt-out 260ms var(--ease) both; }
-::view-transition-new(root) { animation: vt-in 520ms var(--ease-out) both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; filter: blur(3px); } }
-
-/* Gentle fade-in of page content */
-.reveal { animation: reveal 800ms var(--ease-out) backwards; }
-.reveal--2 { animation-delay: 80ms; }
-.reveal--3 { animation-delay: 160ms; }
-@keyframes reveal { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
 
 /* ---------- small screens ---------- */
 
@@ -310,25 +132,4 @@ em, i, cite { font-style: normal; }
   .masthead__nav { margin-top: 14px; gap: 6px 20px; }
   .sheet { margin-left: 0; }
   .page-head { margin: 64px 0 32px; }
-  .g--desktop { display: none; }
-  /* the section words stay out of sight on phones until their link is tapped */
-  .g--desktop[data-ghost-key] {
-    display: block; opacity: 0;
-    /* one shows at a time, in the open space below the links */
-    top: 60vh !important; right: 8vw !important; font-size: 64px !important;
-  }
-  .g--desktop[data-ghost-key].is-forward { opacity: 0.24; }
-  .g--far > .g__ink { filter: blur(max(6px, 0.045em)); }
-}
-
-/* ---------- reduced motion ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 1ms !important;
-  }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .ghost__plane { animation: none !important; translate: none !important; }
 }

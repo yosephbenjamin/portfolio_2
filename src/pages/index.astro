@@ -1,17 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../content/site.json';
+import { key } from '../lib/key';
 ---
 
-<Base ghost={{ page: 'home' }} develop bare>
+<Base bare>
   <div class="home">
     <h1 class="home__name label">{site.name}</h1>
-    <p class="home__role serif">{site.role}</p>
+    <p class="home__role" set:html={key(site.role)} />
 
     <nav aria-label="Sections">
       <ul class="home__index label">
         {site.sections.map((s) => (
-          <li><a href={s.href} data-ghost={s.id}>{s.label}</a></li>
+          <li><a href={s.href}>{s.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -27,13 +28,14 @@ import site from '../content/site.json';
   }
   .home__name {
     margin: 0 0 6px;
-    font-size: 12px;
-    letter-spacing: 0.34em;
+    font-size: 13px;
+    letter-spacing: 0.3em;
     color: var(--ink);
   }
   .home__role {
     margin: 0;
-    font-size: 16px;
+    font-size: 18px;
+    color: var(--ink-soft);
   }
   .home__index {
     list-style: none;
@@ -43,11 +45,9 @@ import site from '../content/site.json';
     gap: 10px;
   }
   .home__index a {
-    display: inline-block;
     text-decoration: none;
     color: var(--ink-soft);
-    transition: color var(--quick) var(--ease-out), translate var(--quick) var(--ease-out);
   }
   .home__index a:hover,
-  .home__index a:focus-visible { color: var(--ink); translate: 6px 0; }
+  .home__index a:focus-visible { color: var(--ink); }
 </style>

@@ -6,12 +6,12 @@ import connect from '../content/connect.json';
 const section = site.sections.find((s) => s.id === 'connect')!;
 ---
 
-<Base title={section.label} section="connect" ghost={{ page: 'connect' }}>
-  <header class="page-head reveal">
+<Base title={section.label} section="connect">
+  <header class="page-head">
     <h1 class="page-head__title">{section.label}</h1>
   </header>
 
-  <ul class="links label reveal reveal--2">
+  <ul class="links label">
     {connect.links.map((l) => (
       <li><a href={l.url} target="_blank" rel="noopener me">{l.label}</a></li>
     ))}
@@ -20,11 +20,6 @@ const section = site.sections.find((s) => s.id === 'connect')!;
 
 <style>
   .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .links a {
-    display: inline-block;
-    text-decoration: none;
-    color: var(--ink-soft);
-    transition: color var(--quick) var(--ease-out), translate var(--quick) var(--ease-out);
-  }
-  .links a:hover, .links a:focus-visible { color: var(--ink); translate: 6px 0; }
+  .links a { text-decoration: none; color: var(--ink-soft); }
+  .links a:hover, .links a:focus-visible { color: var(--ink); }
 </style>
