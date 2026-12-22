@@ -1,7 +1,7 @@
 # Yoseph Benjamin: portfolio
 
-A plain, quiet site: a warm off-white page, text in Times New Roman, and the important
-words set in Syne Mono.
+A plain, quiet site: a barely-warm white page, black Times New Roman text, and the name set
+in Syne Mono.
 
 Built with [Astro](https://astro.build). All the text lives in plain content files, so you
 can change copy without touching any layout code.
@@ -14,7 +14,7 @@ Everything you'd normally want to change is in **`src/content/`**:
 
 | What | File |
 | --- | --- |
-| Name, the "elec/quantum student" line, section names, the "Coming soon" text | `src/content/site.json` |
+| Name, section names, the "Coming soon" text | `src/content/site.json` |
 | CV (education, experience, awards, languages, skills) | `src/content/cv.json` |
 | LinkedIn / GitHub links | `src/content/connect.json` |
 | Projects (one file per project) | `src/content/projects/*.md` |
@@ -26,12 +26,6 @@ comma or quote is almost always the reason.
 
 **Markdown files** (`.md`): the part between the two `---` lines is the settings ("frontmatter").
 Everything below the second `---` is the text, written as normal paragraphs.
-
-### Important words (Syne Mono)
-
-Put `*stars*` around any word or phrase to set it in Syne Mono; everything else is Times New Roman.
-It works in every content file: `"*Led* a team of 62 people."` in `cv.json`, `"Coming *soon*"` in
-`site.json`, and `*word*` in the text of a Markdown file.
 
 ### Coming soon → published
 
@@ -62,8 +56,7 @@ Every placeholder file starts with `draft: true`, which keeps it hidden. Change 
 
 ### Tweak the look
 
-The page colour, text colours, fonts and the size of the Syne Mono words are variables at the
-top of `src/styles/global.css`.
+The page colour, text colour and fonts are variables at the top of `src/styles/global.css`.
 
 ---
 
@@ -147,7 +140,7 @@ src/
   assets/         ← project photos
   components/     ← ComingSoon.astro
   layouts/        ← Base.astro: the page shell and the top bar on every page
-  lib/            ← key.ts turns *stars* into Syne Mono words
+  lib/            ← writing.ts: helpers for the Writing pages
   pages/          ← one file per page (index, projects, cv, writing, connect)
   styles/         ← global.css: colours and type
 public/           ← files served as-is (favicon)

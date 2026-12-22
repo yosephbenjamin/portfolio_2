@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import site from '../content/site.json';
 import cv from '../content/cv.json';
-import { key } from '../lib/key';
 
 type Entry = { what: string; where?: string; when?: string; detail?: string };
 type Section = { title: string; entries?: Entry[]; list?: string[] };
@@ -25,15 +24,15 @@ const sections = cv.sections as Section[];
           <ul class="cv__entries">
             {s.entries.map((e) => (
               <li class="cv__entry">
-                <p class="cv__what"><Fragment set:html={key(e.what)} />{e.where && <span class="cv__where">, <Fragment set:html={key(e.where)} /></span>}</p>
+                <p class="cv__what">{e.what}{e.where && <span class="cv__where">, {e.where}</span>}</p>
                 {e.when && <p class="cv__when label label--soft">{e.when}</p>}
-                {e.detail && <p class="cv__detail" set:html={key(e.detail)} />}
+                {e.detail && <p class="cv__detail">{e.detail}</p>}
               </li>
             ))}
           </ul>
         )}
 
-        {s.list && <p class="cv__list" set:html={s.list.map(key).join(', ')} />}
+        {s.list && <p class="cv__list">{s.list.join(', ')}</p>}
       </section>
     ))}
   </div>
@@ -49,9 +48,9 @@ const sections = cv.sections as Section[];
     column-gap: 20px;
   }
   .cv__what { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ink); }
-  .cv__where { color: var(--ink-soft); }
+  .cv__where { color: var(--ink); }
   .cv__when { margin: 3px 0 0; text-align: right; white-space: nowrap; }
-  .cv__detail { grid-column: 1; margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+  .cv__detail { grid-column: 1; margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
   .cv__list { margin: 0; font-size: 17px; }
 
   @media (max-width: 760px) {

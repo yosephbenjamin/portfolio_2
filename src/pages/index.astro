@@ -1,13 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../content/site.json';
-import { key } from '../lib/key';
 ---
 
 <Base bare>
   <div class="home">
-    <h1 class="home__name label">{site.name}</h1>
-    <p class="home__role" set:html={key(site.role)} />
+    <h1 class="home__name label name">{site.name}</h1>
 
     <nav aria-label="Sections">
       <ul class="home__index label">
@@ -27,15 +25,9 @@ import { key } from '../lib/key';
     justify-content: center;
   }
   .home__name {
-    margin: 0 0 6px;
+    margin: 0;
     font-size: 13px;
     letter-spacing: 0.3em;
-    color: var(--ink);
-  }
-  .home__role {
-    margin: 0;
-    font-size: 18px;
-    color: var(--ink-soft);
   }
   .home__index {
     list-style: none;
@@ -46,8 +38,8 @@ import { key } from '../lib/key';
   }
   .home__index a {
     text-decoration: none;
-    color: var(--ink-soft);
+    color: var(--ink);
   }
   .home__index a:hover,
-  .home__index a:focus-visible { color: var(--ink); }
+  .home__index a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 </style>

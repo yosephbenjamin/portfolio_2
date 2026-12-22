@@ -1,11 +1,10 @@
 ---
 // Shown on a section that has nothing published yet. The text is in src/content/site.json.
 import site from '../content/site.json';
-import { key } from '../lib/key';
 ---
 
-<p class="soon" set:html={key(site.comingSoon)} />
+<p class="soon">{site.comingSoon}</p>
 
 <style>
-  .soon { margin: 0; font-size: 18px; color: var(--ink-soft); }
+  .soon { margin: 0; font-size: 18px; color: var(--ink); }
 </style>
