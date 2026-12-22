@@ -30,10 +30,6 @@ const desc = description;
     <meta name="theme-color" content="#FFFDF9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={fellUrl} as="font" type="font/woff2" crossorigin />
-    <!-- Chrome/Edge: get the next page ready as soon as a link is hovered, so it opens instantly. -->
-    <script type="speculationrules" is:inline>
-      { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
-    </script>
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
   </head>
