@@ -74,11 +74,10 @@ em, i, cite { font-style: normal; }
 
 .masthead {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 24px;
 }
-.masthead__id { text-decoration: none; }
 .masthead__nav {
   display: flex;
   flex-wrap: wrap;
@@ -95,6 +94,19 @@ em, i, cite { font-style: normal; }
 }
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { text-decoration: underline; }
+
+/* the name, small, at the foot of every page except the landing page */
+.footer { margin-top: clamp(56px, 10vh, 96px); }
+.footer__name { font-size: 10px; text-decoration: none; }
+.footer__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* for screen readers only */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 /* Content sits in one narrow column, set off-centre to the right of the left edge. */
 .sheet {
@@ -117,7 +129,7 @@ em, i, cite { font-style: normal; }
 
 @media (max-width: 760px) {
   .masthead { display: block; }
-  .masthead__nav { margin-top: 14px; gap: 6px 20px; }
+  .masthead__nav { gap: 6px 20px; }
   .sheet { margin-left: 0; }
   .page-head { margin: 64px 0 32px; }
 }
