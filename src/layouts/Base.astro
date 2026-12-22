@@ -1,11 +1,10 @@
 ---
 import '@fontsource/syne-mono/400.css';
 import '../styles/global.css';
-// Syne Mono is preloaded so marked words appear in their final shape at once (no jump).
+// Syne Mono (used only for the name) is preloaded so it appears in its final shape at once.
 // Times New Roman comes with the visitor's computer, so it needs no download.
 import syneMonoUrl from '@fontsource/syne-mono/files/syne-mono-latin-400-normal.woff2?url';
 import site from '../content/site.json';
-import { plain } from '../lib/key';
 
 interface Props {
   /** browser tab title; site name is added automatically */
@@ -18,8 +17,8 @@ interface Props {
 }
 
 const { title, section, description = site.description, bare = false } = Astro.props;
-const fullTitle = plain(title ? `${title} — ${site.pageTitle}` : site.pageTitle);
-const desc = plain(description);
+const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
+const desc = description;
 ---
 
 <!doctype html>
@@ -29,7 +28,7 @@ const desc = plain(description);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <meta name="theme-color" content="#FCF6EC" />
+    <meta name="theme-color" content="#FFFDF9" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={syneMonoUrl} as="font" type="font/woff2" crossorigin />
     <!-- Chrome/Edge: get the next page ready as soon as a link is hovered, so it opens instantly. -->
@@ -43,7 +42,7 @@ const desc = plain(description);
     <div class="frame">
       {!bare && (
         <header class="masthead label">
-          <a class="masthead__id" href="/">{site.name}</a>
+          <a class="masthead__id name" href="/">{site.name}</a>
           <nav aria-label="Main">
             <ul class="masthead__nav">
               {site.sections.map((s) => (

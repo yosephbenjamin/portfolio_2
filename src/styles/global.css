@@ -1,20 +1,17 @@
 /* ==========================================================================
-   Global look: warm off-white page, Times New Roman text, and Syne Mono on
-   the few words marked as important (*like this* in the content files).
+   Global look: a barely-warm white page, black Times New Roman text, and
+   Syne Mono for the name only.
    Most things you might want to tweak live in the :root variables below.
    ========================================================================== */
 
 :root {
   /* page and ink */
-  --paper: #FCF6EC;        /* white, as if seen with night light on */
-  --ink: #1F1F1F;          /* main text, 15.4:1 on the page */
-  --ink-soft: #545454;     /* secondary text and labels, 7.1:1 on the page */
+  --paper: #FFFDF9;        /* white with the faintest night-light warmth */
+  --ink: #000000;          /* all text */
 
   /* type */
   --serif: 'Times New Roman', Times, 'Liberation Serif', Tinos, serif;
-  --key: 'Syne Mono', ui-monospace, 'Courier New', monospace;
-  /* size of marked words relative to the text around them */
-  --key-scale: 1em;
+  --name: 'Syne Mono', ui-monospace, 'Courier New', monospace;
 
   --label-size: 11px;
   --label-track: 0.18em;
@@ -59,19 +56,13 @@ a { color: inherit; }
   line-height: 1.5;
   font-weight: 400;
 }
-.label--soft { color: var(--ink-soft); }
+.label--soft { color: var(--ink); }
 
-/* An important word, marked *like this* in the content (and *emphasis* in Markdown). */
-.key,
-em {
-  font-family: var(--key);
-  font-size: var(--key-scale);
-  font-style: normal;
-  letter-spacing: 0;
-  text-transform: none;
-}
+/* "Yoseph Benjamin": the one place Syne Mono is used */
+.name { font-family: var(--name); }
+
 /* no italics anywhere */
-i, cite { font-style: normal; }
+em, i, cite { font-style: normal; }
 
 /* ---------- page frame ---------- */
 
@@ -100,11 +91,12 @@ i, cite { font-style: normal; }
 }
 .masthead__nav a {
   text-decoration: none;
-  color: var(--ink-soft);
+  color: var(--ink);
   padding: 2px 0;
+  text-underline-offset: 3px;
 }
 .masthead__nav a:hover,
-.masthead__nav a[aria-current='page'] { color: var(--ink); }
+.masthead__nav a[aria-current='page'] { text-decoration: underline; }
 
 /* Content sits in one narrow column, set off-centre to the right of the left edge. */
 .sheet {
