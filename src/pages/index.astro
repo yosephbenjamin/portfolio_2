@@ -5,40 +5,25 @@ import site from '../content/site.json';
 
 <Base bare>
   <div class="home">
-    <header class="block block--intro">
-      <h1 class="block__title">{site.intro.title}</h1>
-      <p>{site.intro.text}</p>
-    </header>
+    <h1 class="visually-hidden">{site.name}</h1>
 
     <nav aria-label="Sections">
-      <ul class="home__index">
+      <ul class="home__index label">
         {site.sections.map((s) => (
           <li><a href={s.href}>{s.label}</a></li>
         ))}
       </ul>
     </nav>
-
-    <section class="block block--now" aria-labelledby="now">
-      <h2 class="block__title" id="now">{site.now.title}</h2>
-      <p>{site.now.text}</p>
-    </section>
   </div>
 </Base>
 
 <style>
   .home {
-    min-height: calc(100dvh - 100px);
+    min-height: calc(100dvh - 160px);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 56px;
+    justify-content: center;
   }
-  .block { max-width: 34em; }
-  .block__title { margin: 0; font-size: var(--size); font-weight: 700; }
-  .block p { margin: 0; }
-  .block--intro { color: var(--brown); }
-  .block--now { color: var(--green); }
-
   .home__index {
     list-style: none;
     margin: 0;
@@ -46,7 +31,10 @@ import site from '../content/site.json';
     display: grid;
     gap: 10px;
   }
-  .home__index a { text-decoration: none; color: var(--ink); }
+  .home__index a {
+    text-decoration: none;
+    color: var(--ink);
+  }
   .home__index a:hover,
   .home__index a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 </style>
