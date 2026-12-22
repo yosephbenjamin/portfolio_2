@@ -1,30 +1,25 @@
 ---
 import '@fontsource/syne-mono/400.css';
-import '@fontsource/sedan/400.css';
-import '@fontsource/redaction-70/400.css';
-import '@fontsource/redaction-100/400.css';
 import '../styles/global.css';
-// The two text fonts are preloaded so text appears in its final shape at once (no reflow jump).
+// Syne Mono is preloaded so marked words appear in their final shape at once (no jump).
+// Times New Roman comes with the visitor's computer, so it needs no download.
 import syneMonoUrl from '@fontsource/syne-mono/files/syne-mono-latin-400-normal.woff2?url';
-import sedanUrl from '@fontsource/sedan/files/sedan-latin-400-normal.woff2?url';
-import Ghost from '../components/Ghost.astro';
 import site from '../content/site.json';
+import { plain } from '../lib/key';
 
 interface Props {
   /** browser tab title; site name is added automatically */
   title?: string;
   /** which section is active: projects | cv | writing | connect */
   section?: string;
-  ghost: { page: any; word?: string; lines?: string[] };
-  /** the slow "scan develops" intro, used on the landing page */
-  develop?: boolean;
   description?: string;
   /** hide the top bar (the landing page has its own index) */
   bare?: boolean;
 }
 
-const { title, section, ghost, develop = false, description = site.description, bare = false } = Astro.props;
-const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
+const { title, section, description = site.description, bare = false } = Astro.props;
+const fullTitle = plain(title ? `${title} — ${site.pageTitle}` : site.pageTitle);
+const desc = plain(description);
 ---
 
 <!doctype html>
@@ -33,31 +28,18 @@ const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#EEE9E1" />
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#FCF6EC" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={syneMonoUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sedanUrl} as="font" type="font/woff2" crossorigin />
-    <!-- Chrome/Edge: get the next page fully ready as soon as a link is hovered, so it opens instantly. -->
+    <!-- Chrome/Edge: get the next page ready as soon as a link is hovered, so it opens instantly. -->
     <script type="speculationrules" is:inline>
       { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
     </script>
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    {develop && (
-      <script is:inline>
-        try {
-          if (sessionStorage.getItem('developed')) document.documentElement.classList.add('no-develop');
-          else sessionStorage.setItem('developed', '1');
-        } catch (e) {}
-      </script>
-    )}
+    <meta property="og:description" content={desc} />
   </head>
-  <body class:list={[develop && 'develop']}>
-    <div class="paper-tone" aria-hidden="true"></div>
-    <Ghost {...ghost} />
-    <div class="vellum" aria-hidden="true"></div>
-
+  <body>
     <div class="frame">
       {!bare && (
         <header class="masthead label">
@@ -66,7 +48,7 @@ const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
             <ul class="masthead__nav">
               {site.sections.map((s) => (
                 <li>
-                  <a href={s.href} aria-current={s.id === section ? 'page' : undefined} data-ghost={s.id}>{s.label}</a>
+                  <a href={s.href} aria-current={s.id === section ? 'page' : undefined}>{s.label}</a>
                 </li>
               ))}
             </ul>
@@ -78,26 +60,5 @@ const fullTitle = title ? `${title} — ${site.pageTitle}` : site.pageTitle;
         <slot />
       </main>
     </div>
-
-    <div class="grain" aria-hidden="true"></div>
-
-    <script>
-      import '../scripts/ghost.ts';
-    </script>
   </body>
 </html>
-
-<style is:global>
-  /* The landing page "develops" like a scan coming through, once per visit. */
-  /* fill-mode "backwards": the filters only exist while animating, then drop off
-     entirely, so the finished page carries no full-screen blur. */
-  .develop .paper-tone { animation: dev-paper 2400ms var(--ease) backwards; }
-  .develop .ghost { animation: dev-ghost 3200ms var(--ease-out) 500ms backwards; }
-  .develop .frame { animation: dev-ink 1800ms var(--ease-out) 1300ms backwards; }
-  @keyframes dev-paper { from { opacity: 0; } }
-  @keyframes dev-ghost { from { opacity: 0; filter: blur(14px) contrast(0.4); } }
-  @keyframes dev-ink { from { opacity: 0; filter: blur(7px); } }
-  .no-develop .develop .paper-tone,
-  .no-develop .develop .ghost,
-  .no-develop .develop .frame { animation: none; }
-</style>

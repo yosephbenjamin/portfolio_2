@@ -3,26 +3,26 @@ import Base from '../../layouts/Base.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
 import site from '../../content/site.json';
 import { getWriting, formatDate } from '../../lib/writing';
+import { key } from '../../lib/key';
 
 const section = site.sections.find((s) => s.id === 'writing')!;
 const pieces = await getWriting();
-const ghostLines = pieces.flatMap((p) => [p.data.title, p.data.blurb ?? '']).filter(Boolean);
 ---
 
-<Base title={section.label} section="writing" ghost={{ page: 'writing', lines: ghostLines }}>
-  <header class="page-head reveal">
+<Base title={section.label} section="writing">
+  <header class="page-head">
     <h1 class="page-head__title">{section.label}</h1>
   </header>
 
-  <div class="reveal reveal--2">
+  <div>
     {pieces.length === 0 ? <ComingSoon /> : (
       <ol class="texts">
         {pieces.map((p) => (
           <li>
             <a class="text" href={`/writing/${p.id}/`}>
-              <span class="text__title serif">{p.data.title}</span>
+              <span class="text__title" set:html={key(p.data.title)} />
               {p.data.date && <span class="text__date label label--soft">{formatDate(p.data.date)}</span>}
-              {p.data.blurb && <span class="text__blurb serif">{p.data.blurb}</span>}
+              {p.data.blurb && <span class="text__blurb" set:html={key(p.data.blurb)} />}
             </a>
           </li>
         ))}
@@ -40,8 +40,8 @@ const ghostLines = pieces.flatMap((p) => [p.data.title, p.data.blurb ?? '']).fil
     row-gap: 2px;
     text-decoration: none;
   }
-  .text__title { font-size: 17px; color: var(--ink); transition: translate var(--quick) var(--ease-out); }
+  .text__title { font-size: 19px; color: var(--ink); }
   .text__date { align-self: baseline; }
-  .text__blurb { grid-column: 1 / -1; font-size: 14px; }
-  .text:hover .text__title, .text:focus-visible .text__title { translate: 6px 0; }
+  .text__blurb { grid-column: 1 / -1; font-size: 16px; color: var(--ink-soft); }
+  .text:hover .text__title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 </style>

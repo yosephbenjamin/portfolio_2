@@ -9,9 +9,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource/redaction-100": "^5.3.2",
-    "@fontsource/redaction-70": "^5.3.2",
-    "@fontsource/sedan": "^5.3.1",
     "@fontsource/syne-mono": "^5.3.1",
     "astro": "^7.5.0"
   },
