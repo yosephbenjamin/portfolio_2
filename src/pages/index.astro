@@ -5,7 +5,7 @@ import site from '../content/site.json';
 
 <Base bare>
   <div class="home">
-    <h1 class="home__name label name">{site.name}</h1>
+    <h1 class="visually-hidden">{site.name}</h1>
 
     <nav aria-label="Sections">
       <ul class="home__index label">
@@ -24,13 +24,9 @@ import site from '../content/site.json';
     flex-direction: column;
     justify-content: center;
   }
-  .home__name {
-    margin: 0;
-    font-size: var(--size);
-  }
   .home__index {
     list-style: none;
-    margin: 56px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     gap: 10px;

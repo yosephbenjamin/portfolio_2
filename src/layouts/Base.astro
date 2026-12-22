@@ -44,7 +44,6 @@ const desc = description;
     <div class="frame">
       {!bare && (
         <header class="masthead label">
-          <a class="masthead__id name" href="/">{site.name}</a>
           <nav aria-label="Main">
             <ul class="masthead__nav">
               {site.sections.map((s) => (
@@ -60,6 +59,12 @@ const desc = description;
       <main class="sheet" id="main">
         <slot />
       </main>
+
+      {!bare && (
+        <footer class="footer">
+          <a class="footer__name name" href="/">{site.name}</a>
+        </footer>
+      )}
     </div>
   </body>
 </html>
