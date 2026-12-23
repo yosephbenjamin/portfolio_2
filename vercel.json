@@ -1,5 +1,17 @@
 {
   "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/connect",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/connect/",
+      "destination": "/about/",
+      "permanent": true
+    }
+  ]
 }

@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../content/site.json';
-import connect from '../content/connect.json';
+import about from '../content/about.json';
 
-const section = site.sections.find((s) => s.id === 'connect')!;
+const section = site.sections.find((s) => s.id === 'about')!;
 ---
 
-<Base title={section.label} section="connect">
+<Base title={section.label} section="about">
   <header class="page-head">
     <h1 class="page-head__title">{section.label}</h1>
   </header>
 
   <ul class="links label">
-    {connect.links.map((l) => (
+    {about.links.map((l) => (
       <li><a href={l.url} target="_blank" rel="noopener me">{l.label}</a></li>
     ))}
   </ul>
