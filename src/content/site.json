@@ -7,7 +7,7 @@
     { "id": "projects", "number": "01", "label": "Projects", "href": "/projects/" },
     { "id": "cv", "number": "02", "label": "CV", "href": "/cv/" },
     { "id": "writing", "number": "03", "label": "Writing", "href": "/writing/" },
-    { "id": "connect", "number": "04", "label": "Connect", "href": "/connect/" }
+    { "id": "about", "number": "04", "label": "About", "href": "/about/" }
   ],
   "comingSoon": "Coming soon"
 }

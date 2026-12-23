@@ -15,7 +15,7 @@ Everything you'd normally want to change is in **`src/content/`**:
 | --- | --- |
 | Name, section names, the "Coming soon" text | `src/content/site.json` |
 | CV (education, experience, awards, languages, skills) | `src/content/cv.json` |
-| LinkedIn / GitHub links | `src/content/connect.json` |
+| LinkedIn / GitHub links | `src/content/about.json` |
 | Projects (one file per project) | `src/content/projects/*.md` |
 | Writing (one file per piece) | `src/content/writing/*.md` |
 
@@ -140,7 +140,7 @@ src/
   components/     ← ComingSoon.astro
   layouts/        ← Base.astro: the page shell and the top bar on every page
   lib/            ← writing.ts: helpers for the Writing pages
-  pages/          ← one file per page (index, projects, cv, writing, connect)
+  pages/          ← one file per page (index, projects, cv, writing, about)
   styles/         ← global.css: colours and type
 public/           ← files served as-is (favicon)
 ```
